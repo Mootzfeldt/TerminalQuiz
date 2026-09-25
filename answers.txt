@@ -3,4 +3,5 @@
 -0.1| 0| -0.2| 1| -0.3| 0| -0.4| 0| 
 Årlig vekstfaktor på 4%| 1| Startbeløpet i tusen kroner| 0| Antall år mellom hver utbetaling| 0| Kroner han får per år| 0|
 0| 1| 0| 0| 0| 0| 0| 0|
-Klikk her for å avslutte| 0| | 0| | 0| | 0|
+Kake| 0| Bob| 1| Sverre| 0| Mari| 0|
+Skriv 1 for å avslutte| 1| | 0| | 0| | 0|
