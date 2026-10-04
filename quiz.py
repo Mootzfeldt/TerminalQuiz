@@ -2,10 +2,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from PIL import Image
 
-questions = np.loadtxt("questions.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2))
-answers = np.loadtxt("answers.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3, 4, 5, 6, 7))
-graph_metadata = np.loadtxt("graph_metadata.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3))
-
+questions = np.loadtxt("questions.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3), encoding="utf-8")
+answers = np.loadtxt("answers.txt", dtype = 'str', delimiter = "|", encoding="utf-8")
+graph_metadata = np.loadtxt("graph_metadata.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3), encoding="utf-8")
 
 def intro():
     ''' Spør om navn til brukeren og gir en velkomst.
@@ -16,11 +15,12 @@ def intro():
         for character in username:
             if not character.isalpha():
                 username_allowed = False
-        if not (len(username) < 3 or len(username) > 12) and username_allowed:
+        if not (len(username) < 2 or len(username) > 12) and username_allowed:
             break
-        print('Navnet er for ulovlig. Må være mellom 3 og 12 tegn og kun bokstaver.')
+        print('Navnet kan ikke brukes. Må være mellom 2 og 12 tegn og kun bokstaver.')
 
     print('Hei,', username)
+
 
 def show_image(filnavn):
     ''' Initialiserer matplot image.
@@ -28,48 +28,64 @@ def show_image(filnavn):
     img = Image.open(filnavn)
     img.show()
 
-def f1(x):
-    ''' Funksjonen til grafen til spørsmål 3.
-    Skrevet av meg selv.'''
-    return -0.2 * x + 6
 
-def plot_graf(x, y, xlabel, ylabel, title, windowtitle):
-    ''' Plotter en graf med x verdier, y verdier, 
-    xlabel for tekst vedsiden av x aksen, ylabel for tekst vedsiden av y aksen, 
-     title for tekst over grafen og windowtitle for tekst i tittelen til vinduet. '''
+def plot_graf(x, y, xlabel, ylabel, title):
+    ''' Plotter en graf med x verdier, 
+    y verdier, xlabel for tekst vedsiden av x aksen, 
+    ylabel for tekst vedsiden av y aksen, 
+    title for tekst over grafen og 
+    windowtitle for tekst i tittelen til vinduet. 
+    Skrevet av meg selv.'''
     fig, ax = plt.subplots()
-    fig.canvas.manager.set_window_title(windowtitle)
+    fig.canvas.manager.set_window_title(title)
     ax.grid(True)
     ax.plot(x, y)
     ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
+    plt.ion()
     plt.show()
 
+
 def init_questions_engine():
-    ''' Starter spørsmålstillings løkken.'''
+    ''' Starter spørsmålstillings løkken.
+    Skrevet av meg selv.'''
     quiz_completed = False
     current_question = 0
     while not quiz_completed:
         if questions[current_question][1] == "multiple_choice":
             while not multiple_choice_question(current_question):
-                print("Feil svar")
+                pass
+            current_question += 1
+        if questions[current_question][1] == "input":
+            while not input_question(current_question):
+                pass
             current_question += 1
         if len(questions) == current_question:
-                print("finish")
+                print("Quizen er ferdig, bra jobba!")
                 quiz_completed = True
 
+
 def multiple_choice_question(question_number):
-    print(questions[question_number])
+    ''' Dynamisk oppbygning av flervalgs oppgaver.
+    Den viser bilde om spesifisert, samt graf.
+    Skrevet av meg selv. '''
+    print(str(questions[question_number][0]))
     # Vis bilde hvis et bilde er gitt
-    if questions[question_number][2] != "":
+    if questions[question_number][2] != "noimg":
         show_image(questions[question_number][2])
     # Vis graf hvis eksisterer
-    if graph_metadata[question_number][0] != "":
-        plot_graf(np.arange(0,30,0.1), f1(np.arange(0,30,0.1)), graph_metadata[question_number][1], graph_metadata[question_number][2])
+    if questions[question_number][3] != "nograph":
+        graph = np.loadtxt(f"graph{questions[question_number][3]}.txt", dtype = 'float', delimiter = "|")
+        graph_x = graph[0]
+        graph_y = graph[1]
+        plot_graf(graph_x, graph_y, graph_metadata[question_number][1], graph_metadata[question_number][2], graph_metadata[question_number][3])
     for j in range(len(answers[question_number]) // 2):
-        print(f"  ({j+1}) ", end='')
-        print(answers[question_number][j * 2], end='')
+        if str(answers[question_number][j+1]) != "":
+            print(f"  ({j+1}) ", end='')
+            print(answers[question_number][j * 2], end='')
     print("")
-    svar = input("Velg svar alternativ:")
+    svar = input("Velg svar alternativ: ")
+    if questions[question_number][3] != "nograph":
+        plt.close()
     try:
         svar = int(svar)
     except:
@@ -81,10 +97,30 @@ def multiple_choice_question(question_number):
             if int(answers[question_number][k*2 + 1]) == 1:
                     correct_answer = k + 1
         if svar == correct_answer:
+            print(f"{svar} er riktig svar!")
             return True
         else:
+            print(f"{svar} er feil svar.")
             return False
 
+
+def input_question (question_number):
+    '''Dynamisk oppbygning av fri tekst oppgaver.
+    Lager en graf med gitte verdier.
+    Skrevet av meg selv.'''
+    print(str(questions[question_number][0]))
+    y_values = []
+    x_values = range(int(questions[question_number][3]), int(questions[question_number][3]) + int(questions[question_number][2]))
+    for i in range(int(questions[question_number][2])):
+        while True:
+            try:
+               y_values.append(float(input(answers[question_number][i])))
+               break
+            except:
+                pass
+    plot_graf(x_values, y_values,"x verdier", "y verdier", f"Oppgave {question_number + 1}")
+    input("Dette er grafen gitt av verdiene du ga, med rette streker i mellom. Gir grafen mening? Trykk enter for å gå videre")
+    return True
 
 def main():
     intro()
