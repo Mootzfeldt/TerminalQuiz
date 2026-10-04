@@ -1,5 +1,9 @@
-import numpy as np
+mydict = {
+    "bob" : [(2, 0)]
+}
 
-a = np.array([1, 2, 3])
+if "bob" in mydict:
+    mydict["bob"].append((1, 2))
 
-print(a.tolist())
+
+print(mydict)
