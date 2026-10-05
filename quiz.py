@@ -6,6 +6,10 @@ questions = np.loadtxt("questions.txt", dtype = 'str', delimiter = "|", usecols 
 answers = np.loadtxt("answers.txt", dtype = 'str', delimiter = "|", encoding="utf-8")
 graph_metadata = np.loadtxt("graph_metadata.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3), encoding="utf-8")
 
+given_answers = []
+for i in range(len(questions)):
+    given_answers.append([f"Spørsmål {i + 1}", ""])
+
 def intro():
     ''' Spør om navn til brukeren og gir en velkomst.
     Skrevet av meg selv.'''
@@ -98,10 +102,12 @@ def multiple_choice_question(question_number):
                     correct_answer = k + 1
         if svar == correct_answer:
             print(f"{svar} er riktig svar!")
+            given_answers[question_number][1] = svar
             return True
         else:
             print(f"{svar} er feil svar.")
-            return False
+            given_answers[question_number][1] = svar
+            return True
 
 
 def input_question (question_number):
@@ -119,11 +125,13 @@ def input_question (question_number):
             except:
                 pass
     plot_graf(x_values, y_values,"x verdier", "y verdier", f"Oppgave {question_number + 1}")
+    given_answers[question_number][1] = str(y_values)
     input("Dette er grafen gitt av verdiene du ga, med rette streker i mellom. Gir grafen mening? Trykk enter for å gå videre")
     return True
 
 def main():
     intro()
     init_questions_engine()
+    np.savetxt("svar.txt", X=given_answers, fmt="%s", delimiter=" ditt svar:", encoding="utf-8")
 
 main()
