@@ -14,7 +14,7 @@ def intro():
     ''' Spør om navn til brukeren og gir en velkomst.
     Skrevet av meg selv.'''
     while (True):
-        username = str(input("Hva heter du? "))
+        username = str(input("Hva heter du? ")).upper()
         username_allowed = True
         for character in username:
             if not character.isalpha():
@@ -78,7 +78,13 @@ def multiple_choice_question(question_number):
         show_image(questions[question_number][2])
     # Vis graf hvis eksisterer
     if questions[question_number][3] != "nograph":
-        graph = np.loadtxt(f"graph{questions[question_number][3]}.txt", dtype = 'float', delimiter = "|")
+        try:
+            with open(f"graph{questions[question_number][3]}.txt", "r", encoding="utf-8") as graph_file:
+                graph = [[float(value) for value in line.strip().split("|")]
+                         for line in graph_file if line.strip()]
+        except:
+            print("Greide ikke å åpne spørsmåls filen")
+        print(graph)
         graph_x = graph[0]
         graph_y = graph[1]
         plot_graf(graph_x, graph_y, graph_metadata[question_number][1], graph_metadata[question_number][2], graph_metadata[question_number][3])

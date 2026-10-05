@@ -1,0 +1,5 @@
+Spørsmål 1 ditt svar:2
+Spørsmål 2 ditt svar:2
+Spørsmål 3 ditt svar:2
+Spørsmål 4 ditt svar:2
+Spørsmål 5 ditt svar:[2.0, 2.0, 2.0, 5.0, 3.0]
