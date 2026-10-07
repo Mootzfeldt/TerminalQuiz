@@ -1,7 +1,22 @@
+# Gjør dette kun for å fjerne velkomst meldingen fra pygame.
+from os import environ
+environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
+
+import time
 import numpy as np
 import matplotlib.pyplot as plt
 import random as r
 from PIL import Image
+from pygame import mixer
+
+# Spill musikk
+mixer.init()
+mixer.music.load("levisquiz.wav")
+mixer.music.set_volume(0.3)
+mixer.music.play(-1)
+# Last inn lydeffekter
+correct_sound = mixer.Sound("riktig.wav")
+wrong_sound = mixer.Sound("feil.wav")
 
 # Randomizer seeden
 r.seed(r.random())
@@ -39,6 +54,7 @@ with open("graph_metadata.txt", "r", encoding="utf-8") as data:
         graph_metadata.append(data.readline())
         graph_metadata[i] = graph_metadata[i].split("|")
 
+# Dictionary for globale verdier
 vars = {
     "given_answers" : [],
     "question_amount" : 3,
@@ -131,10 +147,12 @@ def multiple_choice_question(question_number):
     if answer >= 1 and answer <= 4:
         if str(answers[question_number][int(answer - 1) * 2]).strip() in vars["answer_set"]:
             print(c["GREEN"] + f"{str(answers[question_number][int(answer - 1) * 2]).strip()} er riktig svar!")
+            correct_sound.play()
             vars["given_answers"][question_number][1] = answer
             return True
         else:
             print(c["RED"] + f"{str(answers[question_number][int(answer - 1) * 2]).strip()} er feil svar.")
+            wrong_sound.play()
             vars["given_answers"][question_number][1] = answer
             return True
 
@@ -160,6 +178,9 @@ def input_question (question_number):
 
 
 def random_question(seed):
+    '''Tilfeldig algebraisk oppgave, samme spørsmål blir stilt om
+    og om igjen hvis eleven ikke skriver tall.
+    Skrevet av meg selv.'''
     r.seed(vars["random_question_seeds"][seed])
     question_type = r.randint(1, 2)
     match question_type:
@@ -182,10 +203,12 @@ def random_question(seed):
         return False
     if answer == vars["temp_answer"]:
         print(c["GREEN"] + f"{answer} er riktig svar!")
+        correct_sound.play()
         vars["given_answers"][seed][1] = answer
         return True
     else:
         print(c["RED"] + f"{answer} er feil svar.")
+        wrong_sound.play()
         vars["given_answers"][seed][1] = answer
         return True
 
@@ -252,5 +275,9 @@ def main():
     with open("svar.txt", "w", encoding="utf-8") as output:
         for line in formatted:
             output.writelines(line + '\n')
+
+    # Fader musikken og avslutter
+    mixer.music.fadeout(2000)
+    time.sleep(2)
 
 main()

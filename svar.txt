@@ -1,6 +1,2 @@
 Spørsmål 1. Ditt svar var:  20%
 Spørsmål 2. Ditt svar var:  7 skudd
-Spørsmål 3. Ditt svar var:  -0.2
-Spørsmål 4. Ditt svar var:  Årlig vekstfaktor på 4%
-Spørsmål 5. Ditt svar var:  [123.0, 5.0, 2.0, 52.0, 34.0]
-Spørsmål 6. Ditt svar var:  4
