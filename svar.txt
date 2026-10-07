@@ -1,5 +1,5 @@
-Spørsmål 1. Ditt svar var:  3
-Spørsmål 2. Ditt svar var:  2
-Spørsmål 3. Ditt svar var:  4
-Spørsmål 4. Ditt svar var:  2
-Spørsmål 5. Ditt svar var:  [1.0, 2.0, 3.0, 4.0, 5.0]
+Spørsmål 1. Ditt svar var:  55%
+Spørsmål 2. Ditt svar var:  7 skudd
+Spørsmål 3. Ditt svar var:  -0.3
+Spørsmål 4. Ditt svar var:  Startbeløpet i tusen kroner
+Spørsmål 5. Ditt svar var:  [23.0, 4.0, 2.0, 1.0, 2.0]

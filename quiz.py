@@ -6,9 +6,19 @@ questions = np.loadtxt("questions.txt", dtype = 'str', delimiter = "|", usecols 
 answers = np.loadtxt("answers.txt", dtype = 'str', delimiter = "|", encoding="utf-8")
 graph_metadata = np.loadtxt("graph_metadata.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3), encoding="utf-8")
 
+answer_set = set()
+
+for question in answers:
+    for i in range(len(question)):
+        if question[i].strip() == "1":
+            answer_set.add(question[i-1].strip())
+
+print(answer_set)
+
 given_answers = []
 for i in range(len(questions)):
     given_answers.append([f"Spørsmål {i + 1}", ""])
+
 
 def intro():
     ''' Spør om navn til brukeren og gir en velkomst.
@@ -84,12 +94,8 @@ def multiple_choice_question(question_number):
         print("Skriv et av svar alternativene.")
         return False
     if svar >= 1 and svar <= 4:
-        correct_answer = 0
-        for k in range(len(answers[question_number]) // 2):
-            if int(answers[question_number][k*2 + 1]) == 1:
-                    correct_answer = k + 1
-        if svar == correct_answer:
-            print(f"{svar} er riktig svar!")
+        if str(answers[question_number][int(svar - 1) * 2]).strip() in answer_set:
+            print(f"{str(answers[question_number][int(svar - 1) * 2]).strip()} er riktig svar!")
             given_answers[question_number][1] = svar
             return True
         else:
@@ -138,20 +144,25 @@ def init_questions_engine():
 
 
 def main():
+    # Skaffer elevens navn
     intro()
+    # Starter quizen
     init_questions_engine()
+
+    # Formatterer og lagrer svarene til eleven
     formatted = []
     i = 0
     for data in given_answers:
         formatted.append(data)
+        if questions[i][1] != "input":
+            formatted[i][1] = str(answers[i][(int(formatted[i][1]) - 1) * 2]).strip()
         if len(given_answers) > 9:
             if len(given_answers) > 99:
-                formatted[i] = str(formatted[i][0][:14]) + ". Ditt svar var:  " + str(formatted[i][1])
+                formatted[i] = str(formatted[i][0][:14]) + ". Ditt svar var:  " + formatted[i][1]
             else:
-                formatted[i] = str(formatted[i][0][:13]) + ". Ditt svar var:  " + str(formatted[i][1])
+                formatted[i] = str(formatted[i][0][:13]) + ". Ditt svar var:  " + formatted[i][1]
         else:
-            formatted[i] = str(formatted[i][0][:12]) + ". Ditt svar var:  " + str(formatted[i][1])
-
+            formatted[i] = str(formatted[i][0][:12]) + ". Ditt svar var:  " + formatted[i][1]
         i += 1
     with open("svar.txt", "w", encoding="utf-8") as output:
         for line in formatted:
