@@ -2,18 +2,28 @@ import numpy as np
 import matplotlib.pyplot as plt
 from PIL import Image
 
+# Farger til konsollen
+class c:
+    PURPLE = '\033[95m'
+    BLUE = '\033[94m'
+    CYAN = '\033[96m'
+    GREEN = '\033[92m'
+    YELLOW = '\033[93m'
+    RED = '\033[91m'
+    BOLD = '\033[1m'
+    UNDERLINE = '\033[4m'
+    NOCOLOR = '\033[0m'
+
+# Innlasting av filer
 questions = np.loadtxt("questions.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3), encoding="utf-8")
 answers = np.loadtxt("answers.txt", dtype = 'str', delimiter = "|", encoding="utf-8")
 graph_metadata = np.loadtxt("graph_metadata.txt", dtype = 'str', delimiter = "|", usecols = (0, 1, 2, 3), encoding="utf-8")
 
 answer_set = set()
-
 for question in answers:
     for i in range(len(question)):
         if question[i].strip() == "1":
             answer_set.add(question[i-1].strip())
-
-print(answer_set)
 
 given_answers = []
 for i in range(len(questions)):
@@ -24,7 +34,7 @@ def intro():
     ''' Spør om navn til brukeren og gir en velkomst.
     Skrevet av meg selv.'''
     while (True):
-        username = str(input("Hva heter du? ")).upper()
+        username = str(input(c.NOCOLOR + "Hva heter du? " + c.PURPLE)).upper()
         username_allowed = True
         for character in username:
             if not character.isalpha():
@@ -33,7 +43,7 @@ def intro():
             break
         print('Navnet kan ikke brukes. Må være mellom 2 og 12 tegn og kun bokstaver.')
 
-    print('Hei,', username)
+    print(c.NOCOLOR + 'Hei,' + c.PURPLE, username)
 
 
 def show_image(filnavn):
@@ -63,7 +73,7 @@ def multiple_choice_question(question_number):
     ''' Dynamisk oppbygning av flervalgs oppgaver.
     Den viser bilde om spesifisert, samt graf.
     Skrevet av meg selv. '''
-    print(str(questions[question_number][0]))
+    print(c.NOCOLOR + str(questions[question_number][0]))
     # Vis bilde hvis et bilde er gitt
     if questions[question_number][2] != "noimg":
         show_image(questions[question_number][2])
@@ -76,7 +86,6 @@ def multiple_choice_question(question_number):
                          for line in graph_file if line.strip()]
         except:
             print("Greide ikke å åpne spørsmåls filen")
-        print(graph)
         graph_x = graph[0]
         graph_y = graph[1]
         plot_graf(graph_x, graph_y, graph_metadata[question_number][1], graph_metadata[question_number][2], graph_metadata[question_number][3])
@@ -85,21 +94,21 @@ def multiple_choice_question(question_number):
             print(f"  ({j+1}) ", end='')
             print(answers[question_number][j * 2], end='')
     print("")
-    svar = input("Velg svar alternativ: ")
+    svar = input("Velg svar alternativ: " + c.YELLOW)
     if questions[question_number][3] != "nograph":
         plt.close()
     try:
         svar = int(svar)
     except:
-        print("Skriv et av svar alternativene.")
+        print(c.NOCOLOR + "Skriv et av svar alternativene.")
         return False
     if svar >= 1 and svar <= 4:
         if str(answers[question_number][int(svar - 1) * 2]).strip() in answer_set:
-            print(f"{str(answers[question_number][int(svar - 1) * 2]).strip()} er riktig svar!")
+            print(c.GREEN + f"{str(answers[question_number][int(svar - 1) * 2]).strip()} er riktig svar!")
             given_answers[question_number][1] = svar
             return True
         else:
-            print(f"{svar} er feil svar.")
+            print(c.RED + f"{str(answers[question_number][int(svar - 1) * 2]).strip()} er feil svar.")
             given_answers[question_number][1] = svar
             return True
 
@@ -108,19 +117,19 @@ def input_question (question_number):
     '''Dynamisk oppbygning av fri tekst oppgaver.
     Lager en graf med gitte verdier.
     Skrevet av meg selv.'''
-    print(str(questions[question_number][0]))
+    print(c.NOCOLOR + str(questions[question_number][0]))
     y_values = []
     x_values = range(int(questions[question_number][3]), int(questions[question_number][3]) + int(questions[question_number][2]))
     for i in range(int(questions[question_number][2])):
         while True:
             try:
-               y_values.append(float(input(answers[question_number][i])))
+               y_values.append(float(input(c.NOCOLOR + answers[question_number][i]  + c.YELLOW)))
                break
             except:
                 pass
     plot_graf(x_values, y_values,"x verdier", "y verdier", f"Oppgave {question_number + 1}")
     given_answers[question_number][1] = str(y_values)
-    input("Dette er grafen gitt av verdiene du ga, med rette streker i mellom. Gir grafen mening? Trykk enter for å gå videre")
+    input(c.NOCOLOR + "Dette er grafen gitt av verdiene du ga, med rette streker i mellom. Gir grafen mening? Trykk enter for å gå videre" + c.YELLOW)
     return True
 
 
@@ -139,7 +148,7 @@ def init_questions_engine():
                 pass
             current_question += 1
         if len(questions) == current_question:
-                print("Quizen er ferdig, bra jobba!")
+                print(c.CYAN + "Quizen er ferdig, bra jobba!" + c.NOCOLOR)
                 quiz_completed = True
 
 
