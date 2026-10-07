@@ -49,25 +49,6 @@ def plot_graf(x, y, xlabel, ylabel, title):
     plt.show()
 
 
-def init_questions_engine():
-    ''' Starter spørsmålstillings løkken.
-    Skrevet av meg selv.'''
-    quiz_completed = False
-    current_question = 0
-    while not quiz_completed:
-        if questions[current_question][1] == "multiple_choice":
-            while not multiple_choice_question(current_question):
-                pass
-            current_question += 1
-        if questions[current_question][1] == "input":
-            while not input_question(current_question):
-                pass
-            current_question += 1
-        if len(questions) == current_question:
-                print("Quizen er ferdig, bra jobba!")
-                quiz_completed = True
-
-
 def multiple_choice_question(question_number):
     ''' Dynamisk oppbygning av flervalgs oppgaver.
     Den viser bilde om spesifisert, samt graf.
@@ -80,6 +61,7 @@ def multiple_choice_question(question_number):
     if questions[question_number][3] != "nograph":
         try:
             with open(f"graph{questions[question_number][3]}.txt", "r", encoding="utf-8") as graph_file:
+                # Denne syntaxen fant jeg på nettet og syntes den var artig i denne situasjonen.
                 graph = [[float(value) for value in line.strip().split("|")]
                          for line in graph_file if line.strip()]
         except:
@@ -135,9 +117,44 @@ def input_question (question_number):
     input("Dette er grafen gitt av verdiene du ga, med rette streker i mellom. Gir grafen mening? Trykk enter for å gå videre")
     return True
 
+
+def init_questions_engine():
+    ''' Starter spørsmålstillings løkken.
+    Skrevet av meg selv.'''
+    quiz_completed = False
+    current_question = 0
+    while not quiz_completed:
+        if questions[current_question][1] == "multiple_choice":
+            while not multiple_choice_question(current_question):
+                pass
+            current_question += 1
+        if questions[current_question][1] == "input":
+            while not input_question(current_question):
+                pass
+            current_question += 1
+        if len(questions) == current_question:
+                print("Quizen er ferdig, bra jobba!")
+                quiz_completed = True
+
+
 def main():
     intro()
     init_questions_engine()
-    np.savetxt("svar.txt", X=given_answers, fmt="%s", delimiter=" ditt svar:", encoding="utf-8")
+    formatted = []
+    i = 0
+    for data in given_answers:
+        formatted.append(data)
+        if len(given_answers) > 9:
+            if len(given_answers) > 99:
+                formatted[i] = str(formatted[i][0][:14]) + ". Ditt svar var:  " + str(formatted[i][1])
+            else:
+                formatted[i] = str(formatted[i][0][:13]) + ". Ditt svar var:  " + str(formatted[i][1])
+        else:
+            formatted[i] = str(formatted[i][0][:12]) + ". Ditt svar var:  " + str(formatted[i][1])
+
+        i += 1
+    with open("svar.txt", "w", encoding="utf-8") as output:
+        for line in formatted:
+            output.writelines(line + '\n')
 
 main()
