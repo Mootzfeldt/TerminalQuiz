@@ -13,18 +13,22 @@ from pygame import mixer
 mixer.init()
 mixer.music.load("levisquiz.wav")
 mixer.music.set_volume(0.3)
-mixer.music.play(-1)
-# Last inn lydeffekter
-correct_sound = mixer.Sound("riktig.wav")
-wrong_sound = mixer.Sound("feil.wav")
+mixer.music.play(loops = -1, fade_ms = 5000)
 
 # Randomizer seeden
 r.seed(r.random())
 
 # Farger til konsollen
-colors = [["PURPLE", '\033[95m'], ["BLUE", '\033[94m'], ["CYAN", '\033[96m'], ["GREEN", '\033[92m'], 
-          ["YELLOW", '\033[93m'], ["RED", '\033[91m'], ["NOCOLOR", '\033[0m']]
-c = dict(colors)
+c = {
+    "PURPLE" : '\033[95m',
+    "BLUE" : '\033[94m', 
+    "CYAN" : '\033[96m', 
+    "GREEN" : '\033[92m', 
+    "YELLOW" : '\033[93m', 
+    "RED" : '\033[91m', 
+    "NOCOLOR" : '\033[0m'
+}
+
 
 # Innlasting av filer
 questions = []
@@ -61,7 +65,9 @@ vars = {
     "answer_set" : set(),
     "max_question_amount" : len(questions),
     "temp_answer" : 0,
-    "random_question_seeds" : []
+    "random_question_seeds" : [],
+    "correct_sound" : mixer.Sound("riktig.wav"),
+    "wrong_sound" : mixer.Sound("feil.wav")
 }
 
 def intro():
@@ -123,7 +129,6 @@ def multiple_choice_question(question_number):
     if questions[question_number][3] != "nograph":
         try:
             with open(f"graph{questions[question_number][3]}.txt", "r", encoding="utf-8") as graph_file:
-                # Denne syntaxen fant jeg på nettet og syntes den var artig i denne situasjonen.
                 graph = [[float(value) for value in line.strip().split("|")]
                          for line in graph_file if line.strip()]
         except:
@@ -147,12 +152,12 @@ def multiple_choice_question(question_number):
     if answer >= 1 and answer <= 4:
         if str(answers[question_number][int(answer - 1) * 2]).strip() in vars["answer_set"]:
             print(c["GREEN"] + f"{str(answers[question_number][int(answer - 1) * 2]).strip()} er riktig svar!")
-            correct_sound.play()
+            vars["correct_sound"].play()
             vars["given_answers"][question_number][1] = answer
             return True
         else:
             print(c["RED"] + f"{str(answers[question_number][int(answer - 1) * 2]).strip()} er feil svar.")
-            wrong_sound.play()
+            vars["wrong_sound"].play()
             vars["given_answers"][question_number][1] = answer
             return True
 
@@ -203,12 +208,12 @@ def random_question(seed):
         return False
     if answer == vars["temp_answer"]:
         print(c["GREEN"] + f"{answer} er riktig svar!")
-        correct_sound.play()
+        vars["correct_sound"].play()
         vars["given_answers"][seed][1] = answer
         return True
     else:
         print(c["RED"] + f"{answer} er feil svar.")
-        wrong_sound.play()
+        vars["wrong_sound"].play()
         vars["given_answers"][seed][1] = answer
         return True
 
