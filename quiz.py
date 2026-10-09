@@ -3,11 +3,12 @@ from os import environ
 environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 
 import time
-import numpy as np
-import matplotlib.pyplot as plt
 import random as r
 from PIL import Image
 from pygame import mixer
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.widgets import TextBox
 
 # Spill musikk
 mixer.init()
@@ -62,12 +63,17 @@ with open("graph_metadata.txt", "r", encoding="utf-8") as data:
 vars = {
     "given_answers" : [],
     "question_amount" : 3,
+    "current_question" : 0,
     "answer_set" : set(),
     "max_question_amount" : len(questions),
     "temp_answer" : 0,
     "random_question_seeds" : [],
     "correct_sound" : mixer.Sound("riktig.wav"),
-    "wrong_sound" : mixer.Sound("feil.wav")
+    "wrong_sound" : mixer.Sound("feil.wav"),
+    "widget_x" : None,
+    "widget_func" : None,
+    "widget_fig" : None,
+    "widget_ax" : None
 }
 
 def intro():
@@ -94,56 +100,12 @@ def intro():
     print()
 
 
-def show_image(filnavn):
-    ''' Initialiserer matplot image.
-    Skrevet av meg selv.'''
-    img = Image.open(filnavn)
-    img.show()
-
-
-def plot_graf(x, y, xlabel, ylabel, title):
-    ''' Plotter en graf med x verdier, 
-    y verdier, xlabel for tekst vedsiden av x aksen, 
-    ylabel for tekst vedsiden av y aksen, 
-    title for tekst over grafen og 
-    windowtitle for tekst i tittelen til vinduet. 
-    Skrevet av meg selv.'''
-    fig, ax = plt.subplots()
-    fig.canvas.manager.set_window_title(title)
-    ax.grid(True)
-    ax.plot(x, y)
-    ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
-    plt.ion()
-    plt.show()
-
-
 def multiple_choice_question(question_number):
     ''' Dynamisk oppbygning av flervalgs oppgaver.
     Den viser bilde om spesifisert, samt graf.
     Skrevet av meg selv. '''
     print(c["NOCOLOR"] + str(questions[question_number][0]))
-    # Vis bilde hvis et bilde er gitt
-    if questions[question_number][2] != "noimg":
-        show_image(questions[question_number][2])
-    # Vis graf hvis eksisterer
-    if questions[question_number][3] != "nograph":
-        try:
-            with open(f"graph{questions[question_number][3]}.txt", "r", encoding="utf-8") as graph_file:
-                graph = [[float(value) for value in line.strip().split("|")]
-                         for line in graph_file if line.strip()]
-        except:
-            print("Greide ikke å åpne spørsmåls filen")
-        graph_x = graph[0]
-        graph_y = graph[1]
-        plot_graf(graph_x, graph_y, graph_metadata[question_number][1], graph_metadata[question_number][2], graph_metadata[question_number][3])
-    for j in range(len(answers[question_number]) // 2):
-        if str(answers[question_number][j+1]) != "":
-            print(f"  ({j+1}) ", end='')
-            print(answers[question_number][j * 2], end='')
-    print("")
     answer = input("Velg svar alternativ: " + c["YELLOW"])
-    if questions[question_number][3] != "nograph":
-        plt.close()
     try:
         answer = int(answer)
     except:
@@ -162,24 +124,27 @@ def multiple_choice_question(question_number):
             return True
 
 
-def input_question (question_number):
-    '''Dynamisk oppbygning av fri tekst oppgaver.
-    Lager en graf med gitte verdier.
-    Skrevet av meg selv.'''
-    print(c["NOCOLOR"] + str(questions[question_number][0]))
-    y_values = []
-    x_values = range(int(questions[question_number][3]), int(questions[question_number][3]) + int(questions[question_number][2]))
-    for i in range(int(questions[question_number][2])):
-        while True:
-            try:
-               y_values.append(float(input(c["NOCOLOR"] + answers[question_number][i]  + c["YELLOW"])))
-               break
-            except:
-                pass
-    plot_graf(x_values, y_values,"x verdier", "y verdier", f"Oppgave {question_number + 1}")
-    vars["given_answers"][question_number][1] = str(y_values)
-    input(c["NOCOLOR"] + "Dette er grafen gitt av verdiene du ga, med rette streker i mellom. Gir grafen mening? Trykk enter for å gå videre" + c["YELLOW"])
-    return True
+def update_widget(expression):
+    ydata = eval(expression, {'np': np}, {'x': vars['x']})
+    vars['func'].set_ydata(ydata)
+    vars["widget_ax"].relim()
+    vars["widget_ax"].autoscale_view()
+    plt.draw()
+
+
+def widget_question(question_number):
+    vars["widget_fig"], vars["widget_ax"] = plt.subplots()
+    vars["widget_fig"].subplots_adjust(bottom = 0.2)
+
+    vars["x"] = np.arange(-10, 10, 0.001)
+    vars["func"], = vars["widget_ax"].plot(vars["x"], np.zeros_like(vars["x"]), lw=2)
+
+    axbox = vars["widget_fig"].add_axes((0.1, 0.05, 0.8, 0.075))
+    text_box = TextBox(axbox, "Evaluate", textalignment = "center")
+    text_box.on_submit(update_widget)
+    text_box.set_val("x ** 2")
+
+    plt.show()
 
 
 def random_question(seed):
@@ -230,8 +195,8 @@ def init_questions_engine():
             while not multiple_choice_question(question_order[current_question]):
                 pass
             current_question += 1
-        elif questions[question_order[current_question]][1] == "input":
-            while not input_question(question_order[current_question]):
+        elif questions[question_order[current_question]][1] == "widget":
+            while not widget_question(question_order[current_question]):
                 pass
             current_question += 1
         elif questions[question_order[current_question]][1] == "random":
