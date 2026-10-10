@@ -1,6 +1,0 @@
-11%| 0| 20%| 0| 55%| 1| 60%| 0|
-3 skudd| 0| 5 skudd| 0| 6 skudd| 0| 7 skudd| 1|
--0.1| 0| -0.2| 1| -0.3| 0| -0.4| 0| 
-Årlig vekstfaktor på 4%| 1| Startbeløpet i tusen kroner| 0| Antall år mellom hver utbetaling| 0| Kroner han får per år| 0|
-f(-2) = |f(-1) = |f(0) = |f(1) = |f(2) = ||||
-||||||||

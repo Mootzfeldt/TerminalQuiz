@@ -1,3 +1,5 @@
-Regn ut:|random|
-Regn ut:|random|
-Regn ut:|random|
+question text |multiple_choice |answer |alternative 1 |alternative 2 |alternative 3 |alternative 4 |...
+question text |random 
+question text |widget |function |help_text |func_is_visible 
+Regn ut:|random|bob|2|34
+What is this line's function?|widget|2*x|It is linear

@@ -1,2 +1,3 @@
-Spørsmål 1. Ditt svar var:  2
-Spørsmål 2. Ditt svar var:  4
+Spørsmål 1. Ditt svar var:  -41
+Spørsmål 2. Ditt svar var:  -100
+Spørsmål 3. Ditt svar var:  30
