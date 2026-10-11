@@ -155,24 +155,27 @@ def update_widget(expression):
     Skrevet av: meg selv. '''
     correct_expression = questions[vars["question_order"][vars["current_question"]]][2]
 
-    ydata = eval(expression, {'x': vars["widget_x"]})
-    correct_ydata = eval(correct_expression, {'x': vars["widget_x"]})
-    vars['func'].set_ydata(ydata)
-    vars["widget_ax"].relim()
-    vars["widget_ax"].autoscale_view()
+    try:
+        ydata = eval(expression, {'x': vars["widget_x"]})
+        correct_ydata = eval(correct_expression, {'x': vars["widget_x"]})
+        vars['func'].set_ydata(ydata)
+        vars["widget_ax"].relim()
+        vars["widget_ax"].autoscale_view()
+    
+        # Sjekker om funksjonsverdiene til elevens funksjon og fasiten er like
+        if np.allclose(ydata, correct_ydata):
+            correct_answer(expression, True, vars["current_question"])
+            vars["widget_title"].set_text("Riktig svar!")
+        else:
+            correct_answer(expression, False, vars["current_question"])
+            vars["widget_title"].set_text("Feil svar.")
 
-    # Sjekker om funksjonsverdiene til elevens funksjon og fasiten er like
-    if np.allclose(ydata, correct_ydata):
-        correct_answer(expression, True, vars["current_question"])
-        vars["widget_title"].set_text("Riktig svar!")
-    else:
-        correct_answer(expression, False, vars["current_question"])
-        vars["widget_title"].set_text("Feil svar.")
-
-    vars["answer_submitted"] = True
-    plt.pause(1.5)
-    plt.close(vars["widget_fig"])
-
+        vars["answer_submitted"] = True
+        plt.pause(1.5)
+        plt.close(vars["widget_fig"])
+    except:
+        print("Kunne ikke leses, husk å bruke python syntax. (eks: 2*x, ikke 2x)")
+    
 
 def widget_question(question_number):
     ''' Stiller brukeren et spørsmål med matplotlib graf og widget.
