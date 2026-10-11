@@ -9,8 +9,9 @@ from pygame import mixer
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import TextBox
+from matplotlib.backend_bases import MouseEvent
 
-# Spill musikk
+# NYTT KONSEPT: Musikk
 mixer.init()
 mixer.music.load("levisquiz.wav")
 mixer.music.set_volume(0.3)
@@ -30,6 +31,19 @@ c = {
     "NOCOLOR" : '\033[0m'
 }
 
+# Laster inn tidligere data hvis det finnes:
+user_data = []
+try:
+    with open("data.txt", "r", encoding="utf-8") as data:
+        user_data = data.readlines()
+except:
+    pass
+
+# La til type: ignore for å fjerne en advarsel. (virket ikke som det lagde noe problemer) 
+for i in range(len(user_data)):
+    user_data[i] = user_data[i].split(":") # type: ignore
+    for j in range(len(user_data[i])):
+        user_data[i][j] = user_data[i][j].strip() # type: ignore
 
 # Innlasting av questions
 questions = []
@@ -51,12 +65,13 @@ for i in range(len(questions)):
 
 # Dictionary for globale verdier
 vars = {
+    "username" : None,
+    "life" : 3,
+    "game_over" : False,
     "given_answers" : [],
-    "question_amount" : 3,
     "current_question" : 0,
     "question_order" : None,
-    "answer_set" : set(),
-    "max_question_amount" : len(questions),
+    "question_amount" : len(questions),
     "temp_answer" : 0,
     "answer_submitted" : False,
     "random_question_seeds" : [],
@@ -68,49 +83,58 @@ vars = {
     "widget_question_func" : None,
     "widget_fig" : None,
     "widget_ax" : None,
-    "widget_title" : None
+    "widget_title" : None,
+    "current_textbox" : None
 }
 
 def intro():
     ''' Spør om navn til brukeren og gir en velkomst, samt antall spørsmål.
-    Skrevet av meg selv.'''
+    Skrevet av: meg selv.'''
     while True:
-        username = str(input(c["NOCOLOR"] + "Hva heter du? " + c["PURPLE"])).upper()
+        vars["username"] = str(input(c["NOCOLOR"] + "Hva heter du? " + c["PURPLE"]))
         username_allowed = True
-        for character in username:
+        for character in vars["username"]:
             if not character.isalpha():
                 username_allowed = False
-        if not (len(username) < 2 or len(username) > 12) and username_allowed:
+        if not (len(vars["username"]) < 2 or len(vars["username"]) > 12) and username_allowed:
             break
         print('Navnet kan ikke brukes. Må være mellom 2 og 12 tegn og kun bokstaver.')
-    print(c["NOCOLOR"] + 'Hei,' + c["PURPLE"], username)
-
-    while True:
-        try:
-            vars["question_amount"] = int(input(c["NOCOLOR"] + "Hvor mange spørsmål vil du ha? Du kan velge mellom " + c["RED"] + "1" + c["NOCOLOR"] + " til " + c["GREEN"] + str(vars["max_question_amount"]) + c["NOCOLOR"] + ": "+ c["YELLOW"]))
-            if vars["question_amount"] <= vars["max_question_amount"] and vars["question_amount"] > 0:
-                break
-        except:
-            pass
-    print()
+    print(c["NOCOLOR"] + 'Hei,' + c["PURPLE"], vars["username"])
 
 
 def correct_answer(answer, is_correct, question_number):
+    ''' Tar inn svaret, spørsmålnummeret og om svaret er riktig og gir tilbakemelding,
+    trekker liv eller legger til poeng samt spiller av lydeffekt
+    Skrevet av: meg selv.'''
     if is_correct:
         vars["score"] += 1
+        # NYTT KONSEPT: Lydeffekt
         vars["correct_sound"].play()
         print(c["GREEN"] + f"{str(answer).strip()} er riktig svar!")
     else:
+        # NYTT KONSEPT: Lydeffekt
         vars["wrong_sound"].play()
-        print(c["RED"] + f"{str(answer).strip()} er feil svar.")
-    vars["given_answers"][question_number][1] = str(answer)
+        vars["life"] -= 1
+        if vars["life"] < 1:
+            vars["game_over"] = True
+            print(c["RED"] + f"{str(answer).strip()}" + c["NOCOLOR"] + " er feil svar." + c["RED"] + " Du mistet ditt siste liv.")
+        else:
+            print(c["RED"] + f"{str(answer).strip()}" + c["NOCOLOR"] + " er feil svar." + c["RED"] + " Du tapte et liv.")
+    vars["given_answers"][vars["current_question"]][1] = str(answer)
 
 
 def multiple_choice_question(question_number):
     ''' Dynamisk oppbygning av flervalgs oppgaver.
     Den viser bilde om spesifisert, samt graf.
-    Skrevet av meg selv. '''
+    Skrevet av: meg selv.'''
     print(c["NOCOLOR"] + str(questions[question_number][0]))
+    choices = []
+    for i in range(2, len(questions[question_number])):
+        choices.append(questions[question_number][i])
+    r.shuffle(choices)
+    for i in range(len(choices)):
+        print(c["YELLOW"] + f"({i + 1})" + c["NOCOLOR"] + f" {choices[i]} ", end="")
+    print("")
     answer = input("Velg svar alternativ: " + c["YELLOW"])
     try:
         answer = int(answer)
@@ -118,47 +142,47 @@ def multiple_choice_question(question_number):
         print(c["NOCOLOR"] + "Skriv et av svar alternativene.")
         return False
     if answer >= 1 and answer <= 4:
-        if str(answers[question_number][int(answer - 1) * 2]).strip() in vars["answer_set"]:
-            
-            correct_answer(answer, True, question_number)
+        if choices[answer - 1] == questions[question_number][2]:
+            correct_answer(choices[answer - 1], True, question_number)
             return True
         else:
-            print(c["RED"] + f"{str(answers[question_number][int(answer - 1) * 2]).strip()} er feil svar.")
-
-            vars["given_answers"][question_number][1] = answer
+            correct_answer(choices[answer - 1], False, question_number)
             return True
 
 
 def update_widget(expression):
+    ''' Tegner grafen til funksjonen som er skrevet inn i tekstboksen samt sjekker om det er riktig svar.
+    Skrevet av: meg selv. '''
+    correct_expression = questions[vars["question_order"][vars["current_question"]]][2]
+
     ydata = eval(expression, {'x': vars["widget_x"]})
+    correct_ydata = eval(correct_expression, {'x': vars["widget_x"]})
     vars['func'].set_ydata(ydata)
     vars["widget_ax"].relim()
     vars["widget_ax"].autoscale_view()
 
-    if expression == questions[vars["question_order"][vars["current_question"]]][2]:
+    # Sjekker om funksjonsverdiene til elevens funksjon og fasiten er like
+    if np.allclose(ydata, correct_ydata):
         correct_answer(expression, True, vars["current_question"])
         vars["widget_title"].set_text("Riktig svar!")
     else:
         correct_answer(expression, False, vars["current_question"])
         vars["widget_title"].set_text("Feil svar.")
 
-
-    # DOESNT WORKK AAAAA
     vars["answer_submitted"] = True
-    plt.draw()
-
-    time.sleep(2)
+    plt.pause(1.5)
     plt.close(vars["widget_fig"])
 
 
 def widget_question(question_number):
-    # Lager plotsa
+    ''' Stiller brukeren et spørsmål med matplotlib graf og widget.
+    Skrevet av: meg selv og KI skrev vindu fokuserings biten.'''
+
     vars["widget_fig"], vars["widget_ax"] = plt.subplots()
     # Lager margin
-    vars["widget_fig"].subplots_adjust(bottom = 0.2)
+    vars["widget_fig"].subplots_adjust(bottom = 0.3)
 
-    # Henter data fra questions
-    # Setter sp;rsml tittel
+    # Henter data fra questions og setter tittel
     vars["widget_title"] = vars["widget_ax"].set_title(questions[question_number][0])
     question_function = questions[question_number][2]
 
@@ -168,31 +192,65 @@ def widget_question(question_number):
     # Tegner graf som eleven skal matche
     vars["widget_question_func"] = vars["widget_ax"].plot(vars["widget_x"], eval(question_function, {'x': vars["widget_x"]}))
     
-    
     axbox = vars["widget_fig"].add_axes((0.1, 0.05, 0.8, 0.075))
     text_box = TextBox(axbox, "Evaluate", textalignment = "center")
     text_box.on_submit(update_widget)
-    #text_box.set_val("2*x")
+
+    # Automatisk fokuserer tekstboksen, så man kan skrive med engang
+    axbox = vars["widget_fig"].add_axes((0.1, 0.05, 0.8, 0.075))
+    text_box = TextBox(axbox, "Evaluate", textalignment="center")
+    text_box.on_submit(update_widget)
+
+    # Fokuserer tekstboksen slik at man kan skrive med engang uten å klikke på vinduet. (skrevet av KI)
+    def focus_textbox():
+        manager = plt.get_current_fig_manager()
+        window = getattr(manager, 'window', None)
+        if window:
+            window.attributes('-topmost', True)
+            window.attributes('-topmost', False)
+            window.focus_force()
+            vars["widget_fig"].canvas.get_tk_widget().focus_force()
+        
+        # Nyere versjoner av Matplotlib har en innebygd funksjon for å starte skriving
+        if hasattr(text_box, 'begin_typing'):
+            text_box.begin_typing()
+        else:
+            # Fallback: Simulerer museklikk for eldre versjoner
+            bbox = axbox.get_window_extent()
+            mid_x = bbox.x0 + (bbox.width / 2)
+            mid_y = bbox.y0 + (bbox.height / 2)
+            event = MouseEvent('button_press_event', vars["widget_fig"].canvas, mid_x, mid_y) # type: ignore
+            event.inaxes = axbox
+            click_method = getattr(text_box, '_click', None)
+            if click_method:
+                click_method(event)
+
+    # Lager en timer som kjører focus_textbox 100 millisekunder ETTER plt.show()
+    timer = vars["widget_fig"].canvas.new_timer(interval=100)
+    timer.single_shot = True
+    timer.add_callback(focus_textbox)
+    timer.start()
+
+    vars["current_textbox"] = text_box
 
     plt.show()
 
 
 def random_question(question_number):
     '''Tilfeldig algebraisk oppgave, samme spørsmål blir stilt om
-    og om igjen hvis eleven ikke skriver tall.
-    Skrevet av meg selv.'''
+    og om igjen hvis eleven ikke skriver tall. Skrevet av meg selv.'''
     r.seed(vars["random_question_seeds"][question_number])
     question_type = r.randint(1, 2)
     match question_type:
         case 1:
             print(c["NOCOLOR"] + str(questions[question_number][0]), end = "")
-            rand1, rand2 = r.randint(-100, 100), r.randint(-100, 100)
-            print("x +", rand1, "=", rand2)
+            rand1, rand2 = r.randint(0, 100), r.randint(0, 100)
+            print(" x +", rand1, "=", rand2)
             vars["temp_answer"] = rand2 - rand1
         case 2:
             print(c["NOCOLOR"] + str(questions[question_number][0]), end = "")
-            rand1, rand2 = r.randint(-100, 100), r.randint(-100, 100)
-            print("x -", rand1, "=", rand2)
+            rand1, rand2 = r.randint(0, 100), r.randint(0, 100)
+            print(" x -", rand1, "=", rand2)
             vars["temp_answer"] = rand2 + rand1
 
     answer = input("Velg svar alternativ: " + c["YELLOW"])
@@ -202,37 +260,38 @@ def random_question(question_number):
         print(c["NOCOLOR"] + "Skriv et av svar alternativene.")
         return False
     if answer == vars["temp_answer"]:
-        print(c["GREEN"] + f"{answer} er riktig svar!")
-        vars["correct_sound"].play()
-        vars["given_answers"][question_number][1] = answer
+        correct_answer(answer, True, question_number)
         return True
     else:
-        print(c["RED"] + f"{answer} er feil svar.")
-        vars["wrong_sound"].play()
-        vars["given_answers"][question_number][1] = answer
+        correct_answer(answer, False, question_number)
         return True
 
 
-def init_questions_engine():
+def questions_engine():
     ''' Starter spørsmålstillings løkken.
     Skrevet av meg selv.'''
     quiz_completed = False
-    vars["question_order"] = list(range(vars["max_question_amount"]))
+    vars["question_order"] = list(range(vars["question_amount"]))
     r.shuffle(vars["question_order"])
-    while len(vars["question_order"]) > vars["question_amount"]:
-        vars["question_order"].pop()
-    while not quiz_completed:
+    while not quiz_completed and not vars["game_over"]:
+        print(c["NOCOLOR"] + "Spørsmål" + c["GREEN"] + f" {vars['current_question'] + 1}" + c["NOCOLOR"] + ": ", end = "")
+        print("(Du har " + c["RED"] + str(vars['life']) + c["NOCOLOR"] + " liv igjen.)")
         if questions[vars["question_order"][vars["current_question"]]][1] == "multiple_choice":
             while not multiple_choice_question(vars["question_order"][vars["current_question"]]):
-                pass
+                if vars["life"] < 1:
+                    break
             vars["current_question"] += 1
         elif questions[vars["question_order"][vars["current_question"]]][1] == "widget":
             while not vars["answer_submitted"]:
+                if vars["life"] < 1:
+                    break
                 widget_question(vars["question_order"][vars["current_question"]])
             vars["current_question"] += 1
+            vars["answer_submitted"] = False
         elif questions[vars["question_order"][vars["current_question"]]][1] == "random":
             while not random_question(vars["question_order"][vars["current_question"]]):
-                pass
+                if vars["life"] < 1:
+                    break
             vars["current_question"] += 1
         if vars["question_amount"] == vars["current_question"]:
                 print(c["CYAN"] + "Quizen er ferdig, bra jobba!" + c["NOCOLOR"])
@@ -240,9 +299,17 @@ def init_questions_engine():
 
 
 def main():
-    # Skaffer elevens navn
-    intro()
-
+    # Får navnet til brukene hvis det er første forsøk, ellers velkommer de tilbake.
+    if user_data == []:
+        intro()
+        print(c["NOCOLOR"] + "Velkommen til " + c["BLUE"] + "L" + c["GREEN"] + "e" + c["PURPLE"] + "v" + c["RED"] + "i" + c["YELLOW"] + "s" + c["NOCOLOR"] + 
+                  " Quiz! Du vil nå bli stilt en rekke matte spørsmål.")
+    else:
+        vars['username'] = user_data[0][1]
+        print(f"Velkommen tilbake {vars['username']}! Din rekord er " + c["GREEN"] + str(user_data[2][1]) + c["NOCOLOR"] + " poeng, greier du å slå det?")
+    print("Du har " + c["RED"] + str(vars["life"]) + c["NOCOLOR"] + " liv og du mister et liv hver gang du svarer feil, hvor høy poengsum greier du å få?")
+    time.sleep(3)
+    
     # Setter opp formatteringen til gitte svar og
     # Lager tabell med tilfeldige seeds for random_question
     for i in range(vars["question_amount"]):
@@ -250,11 +317,26 @@ def main():
         vars["random_question_seeds"].append(r.random())
 
     # Starter quizen
-    init_questions_engine()
+    questions_engine()
 
-    #with open("svar.txt", "w", encoding="utf-8") as output:
-    #    for line in formatted:
-    #        output.writelines(line + '\n')
+    print(c["NOCOLOR"] + "Du fikk totalt " + c["GREEN"] + str(vars["score"]) + c["NOCOLOR"] + " poeng!", end = '')
+    if user_data != []:
+        if vars["score"] > int(user_data[1][1]):
+            if vars["score"] > int(user_data[2][1]):
+                print(c["YELLOW"] + " Det er en ny rekord! " + c["NOCOLOR"] + f"Din forrige rekord var {user_data[2][1]} poeng.")
+            else:
+                print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {user_data[1][1]} poeng!")
+
+    with open("data.txt", "w", encoding="utf-8") as output:
+        output.write(f"Username: {vars['username']} \n")
+        output.write(f"LastScore: {vars['score']} \n")
+        if user_data != []:
+            if vars["score"] > int(user_data[2][1]):
+                output.write(f"HighScore: {vars['score']}")
+            else:
+                output.write(f"HighScore: {user_data[2][1]}")
+        else:
+            output.write(f"HighScore: {vars['score']}")
 
     # Fader musikken og avslutter
     mixer.music.fadeout(2000)
