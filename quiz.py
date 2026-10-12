@@ -44,6 +44,7 @@ vars = {
     "question_amount" : 0,
     "temp_answer" : 0,
     "answer_submitted" : False,
+    "correct_answers" : [],
     "random_question_seeds" : [],
     "correct_sound" : mixer.Sound("riktig.wav"),
     "wrong_sound" : mixer.Sound("feil.wav"),
@@ -56,7 +57,7 @@ vars = {
     "widget_title" : None,
     "current_textbox" : None,
     "widget_focus_timer" : None,
-    "widget_close_timer" : None
+    "widget_close_timer" : None,
 }
 
 def load_files():
@@ -111,6 +112,11 @@ def correct_answer(answer, is_correct, question_number):
     ''' Tar inn svaret, spørsmålnummeret og om svaret er riktig og gir tilbakemelding,
     trekker liv eller legger til poeng samt spiller av lydeffekt
     Skrevet av: meg selv.'''
+    if vars["questions"][vars["question_order"][vars["current_question"]]][1] != "random":
+        vars["correct_answers"].append(vars["questions"][vars["question_order"][vars["current_question"]]][2])
+    else:
+        vars["correct_answers"].append(str(vars["temp_answer"]))
+    print(vars["correct_answers"])
     if is_correct:
         vars["score"] += 1
         # NYTT KONSEPT: Lydeffekt
@@ -229,7 +235,7 @@ def widget_question(question_number):
         manager = figure.canvas.manager
         window = getattr(manager, 'window', None)
         if window:
-            canvas_widget = figure.canvas.get_tk_widget()
+            canvas_widget = figure.canvas.get_tk_widget() # type: ignore
             window.deiconify()
             window.lift()
             window.attributes('-topmost', True)
@@ -344,6 +350,10 @@ def questions_engine():
                 quiz_completed = True
 
 
+def binary_search():
+    pass
+
+
 def main():
     # Laster inn spørsmålene og bruker data.
     load_files()
@@ -357,7 +367,7 @@ def main():
         vars['username'] = vars["user_data"][0][1]
         print(f"Hei {vars['username']}, velkommen tilbake til " + c["BLUE"] + "L" + c["GREEN"] + "e" + c["PURPLE"] + "v" + c["RED"] + "i" + c["YELLOW"] + "s" + c["NOCOLOR"] + " Quiz! Din rekord er " + c["GREEN"] + str(vars["user_data"][2][1]) + c["NOCOLOR"] + " poeng, greier du å slå det?")
     print("Du har " + c["RED"] + str(vars["life"]) + c["NOCOLOR"] + " liv og du mister et liv hver gang du svarer feil, hvor høy poengsum greier du å få?")
-    time.sleep(3)
+    time.sleep(2)
     
     # Setter opp formatteringen til gitte svar og
     # Lager tabell med tilfeldige seeds for random_question
@@ -375,7 +385,10 @@ def main():
                 print(c["YELLOW"] + " Det er en ny rekord! " + c["NOCOLOR"] + f"Din forrige rekord var {vars["user_data"][2][1]} poeng.")
             else:
                 print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {vars["user_data"][1][1]} poeng!")
-    print()
+        else:
+            print()
+    else:
+        print()
 
     with open("data.txt", "w", encoding="utf-8") as output:
         output.write(f"Username: {vars['username']} \n")
@@ -389,8 +402,19 @@ def main():
             output.write(f"HighScore: {vars['score']}")
 
     # Kanskje legge til en (binær) søkingsfunksjon for å finne svarene å spørsmålene de akkurat gjorde?
-    print("Vil du sjekke fasitten på et spørsmål? (Ja eller nei)")
-    confirmation_set = set()
+    confirmation_set = set(["ja", "j", "yes","y", "1"])
+    if str(input("Vil du sjekke fasitten på et spørsmål? ")).lower() in confirmation_set:   
+        while True:
+            try:
+                question_to_check = int(input("Skriv hvilket spørsmål vil du sjekke fasiten på: (-1 for å avslutte) "))
+                if question_to_check == -1: 
+                    break
+                print("Svaret var: " + c["GREEN"] + vars["correct_answers"][question_to_check - 1] + c["NOCOLOR"])
+                
+            except:
+                pass
+    
+    print("Takk for i dag.")
 
     # Fader musikken og avslutter
     mixer.music.fadeout(2000)
