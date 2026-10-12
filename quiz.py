@@ -35,6 +35,7 @@ c = {
 vars = {
     "username" : None,
     "user_data" : [],
+    "user_id" : None,
     "questions" : [],
     "life" : 3,
     "game_over" : False,
@@ -63,14 +64,16 @@ vars = {
 def load_files():
     # Laster inn tidligere data hvis det finnes:
     try:
-        with open("data.txt", "r", encoding="utf-8") as data:
+        with open("data.csv", "r", encoding="utf-8") as data:
             vars["user_data"] = data.readlines()
     except:
         pass
 
+    # Fjerner første rad, siden den bare er forklarende
+    vars["user_data"].pop(0)
     # La til type: ignore for å fjerne en advarsel. (virket ikke som det lagde noe problemer) 
     for i in range(len(vars["user_data"])):
-        vars["user_data"][i] = vars["user_data"][i].split(":") # type: ignore
+        vars["user_data"][i] = vars["user_data"][i].split(",") # type: ignore
         for j in range(len(vars["user_data"][i])):
             vars["user_data"][i][j] = vars["user_data"][i][j].strip() # type: ignore
 
@@ -102,10 +105,27 @@ def intro():
         for character in vars["username"]:
             if not character.isalpha():
                 username_allowed = False
-        if not (len(vars["username"]) < 2 or len(vars["username"]) > 12) and username_allowed:
+        if not (len(vars["username"]) < 2 or len(vars["username"]) > 11) and username_allowed:
             break
         print('Navnet kan ikke brukes. Må være mellom 2 og 12 tegn og kun bokstaver.')
-    print(c["NOCOLOR"] + 'Hei,' + c["PURPLE"], vars["username"])
+
+    _user_id = binary_search(vars["user_data"], vars["username"])
+    if _user_id == -1:
+        # Lager ny id
+        vars["user_id"] = len(vars["user_data"])
+        vars["user_data"].append([vars["username"].lower(), "0", "0", "0"])
+        vars["user_data"].sort(key=lambda row: row[0].lower())
+        vars["user_id"] = binary_search(vars["user_data"], vars["username"])
+        print(c["NOCOLOR"] + 'Hei,' + c["PURPLE"], vars["username"] + c["NOCOLOR"] + "! Velkommen til " + c["BLUE"] 
+                + "L" + c["GREEN"] + "e" + c["PURPLE"] + "v" + c["RED"] + "i" + c["YELLOW"] + "s" 
+                + c["NOCOLOR"] + " Quiz! Du vil nå bli stilt en rekke matte spørsmål.")
+    elif vars["username"].lower() == vars["user_data"][_user_id][0]:
+        vars["user_id"] = _user_id
+        print(c["NOCOLOR"] + 'Hei, ' + c["PURPLE"] + vars["username"] + c["NOCOLOR"] + 
+              ", velkommen tilbake til " + c["BLUE"] + "L" + c["GREEN"] + "e" + c["PURPLE"] 
+              + "v" + c["RED"] + "i" + c["YELLOW"] + "s" + c["NOCOLOR"] + " Quiz! Din rekord er " 
+              + c["GREEN"] + str(vars["user_data"][vars["user_id"]][1]) + c["NOCOLOR"] + " poeng, greier du å slå det?")
+    
 
 
 def correct_answer(answer, is_correct, question_number):
@@ -116,7 +136,6 @@ def correct_answer(answer, is_correct, question_number):
         vars["correct_answers"].append(vars["questions"][vars["question_order"][vars["current_question"]]][2])
     else:
         vars["correct_answers"].append(str(vars["temp_answer"]))
-    print(vars["correct_answers"])
     if is_correct:
         vars["score"] += 1
         # NYTT KONSEPT: Lydeffekt
@@ -350,8 +369,23 @@ def questions_engine():
                 quiz_completed = True
 
 
-def binary_search():
-    pass
+def binary_search(data, target):
+    left = 0
+    right = len(data) - 1
+    target = target.lower()
+
+    while left <= right:
+        middle = (left + right) // 2
+        current_value = data[middle][0].lower()
+
+        if current_value == target:
+            return middle
+        elif current_value < target:
+            left = middle + 1
+        else:
+            right = middle - 1
+
+    return -1
 
 
 def main():
@@ -359,13 +393,7 @@ def main():
     load_files()
 
     # Får navnet til brukene hvis det er første forsøk, ellers velkommer de tilbake.
-    if vars["user_data"] == []:
-        intro()
-        print(c["NOCOLOR"] + "Velkommen til " + c["BLUE"] + "L" + c["GREEN"] + "e" + c["PURPLE"] + "v" + c["RED"] + "i" + c["YELLOW"] + "s" + c["NOCOLOR"] + 
-                  " Quiz! Du vil nå bli stilt en rekke matte spørsmål.")
-    else:
-        vars['username'] = vars["user_data"][0][1]
-        print(f"Hei {vars['username']}, velkommen tilbake til " + c["BLUE"] + "L" + c["GREEN"] + "e" + c["PURPLE"] + "v" + c["RED"] + "i" + c["YELLOW"] + "s" + c["NOCOLOR"] + " Quiz! Din rekord er " + c["GREEN"] + str(vars["user_data"][2][1]) + c["NOCOLOR"] + " poeng, greier du å slå det?")
+    intro()
     print("Du har " + c["RED"] + str(vars["life"]) + c["NOCOLOR"] + " liv og du mister et liv hver gang du svarer feil, hvor høy poengsum greier du å få?")
     time.sleep(2)
     
@@ -379,40 +407,70 @@ def main():
     questions_engine()
 
     print(c["NOCOLOR"] + "Du fikk totalt " + c["GREEN"] + str(vars["score"]) + c["NOCOLOR"] + " poeng!", end = '')
-    if vars["user_data"] != []:
-        if vars["score"] > int(vars["user_data"][1][1]):
-            if vars["score"] > int(vars["user_data"][2][1]):
-                print(c["YELLOW"] + " Det er en ny rekord! " + c["NOCOLOR"] + f"Din forrige rekord var {vars["user_data"][2][1]} poeng.")
+    if len(vars["user_data"]) > vars["user_id"]:
+        if int(vars["user_data"][vars["user_id"]][2]) != 0:
+            if vars["score"] > int(vars["user_data"][vars["user_id"]][2]):
+                if vars["score"] > int(vars["user_data"][vars["user_id"]][1]):
+                    print(c["YELLOW"] + " Det er en ny rekord! " + c["NOCOLOR"] + f"Din forrige rekord var {vars["user_data"][vars["user_id"]][1]} poeng.")
+                    vars["user_data"][vars["user_id"]][1] = str(vars["score"])
+                    vars["user_data"][vars["user_id"]][2] = str(vars["score"])
+                else:
+                    print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {vars["user_data"][vars["user_id"]][1]} poeng!")
+                    vars["user_data"][vars["user_id"]][2] = str(vars["score"])
             else:
-                print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {vars["user_data"][1][1]} poeng!")
+                print()
+                vars["user_data"][vars["user_id"]][2] = str(vars["score"])
         else:
             print()
+            vars["user_data"][vars["user_id"]][1] = str(vars["score"])
+            vars["user_data"][vars["user_id"]][2] = str(vars["score"])
     else:
         print()
+    vars["user_data"][vars["user_id"]][3] = str(int(vars["user_data"][vars["user_id"]][3]) + 1)
 
-    with open("data.txt", "w", encoding="utf-8") as output:
-        output.write(f"Username: {vars['username']} \n")
-        output.write(f"LastScore: {vars['score']} \n")
-        if vars["user_data"] != []:
-            if vars["score"] > int(vars["user_data"][2][1]):
-                output.write(f"HighScore: {vars['score']}")
-            else:
-                output.write(f"HighScore: {vars["user_data"][2][1]}")
-        else:
-            output.write(f"HighScore: {vars['score']}")
-
-    # Kanskje legge til en (binær) søkingsfunksjon for å finne svarene å spørsmålene de akkurat gjorde?
     confirmation_set = set(["ja", "j", "yes","y", "1"])
-    if str(input("Vil du sjekke fasitten på et spørsmål? ")).lower() in confirmation_set:   
+
+    if str(input("Vil du se leaderboardet? ")).lower() in confirmation_set:
         while True:
             try:
-                question_to_check = int(input("Skriv hvilket spørsmål vil du sjekke fasiten på: (-1 for å avslutte) "))
-                if question_to_check == -1: 
+                valg = int(input("Vil du se hele (1) eller sjekke en spesifikk bruker (2)? (0 for å avslutte) ")) 
+                if valg == 0:
+                    break
+                elif valg == 1:
+                    print("| Brukernavn  | High Score | Forrige forsøk | Antall forsøk |")
+                    for line in vars["user_data"]:
+                        print(f"| {line[0].capitalize():<12}|{line[1]:^12}|{line[2]:^16}|{line[3]:^15}|")
+                elif valg == 2:
+                    selected_user = binary_search(vars["user_data"], str(input("Skriv navn på bruker for å se statestikk: ")).strip())
+                    if selected_user != -1:
+                        print("| Brukernavn  | High Score | Forrige forsøk | Antall forsøk |")
+                        print(f"| {vars["user_data"][selected_user][0].capitalize():<12}|{vars["user_data"][selected_user][1]:^12}|{vars["user_data"][selected_user][2]:^16}|{vars["user_data"][selected_user][3]:^15}|")
+                    else:
+                        print("Bruker ikke funnet.")
+                else:
+                    pass
+            except:
+                pass
+    
+    if str(input("Vil du sjekke fasitten på et av spørsmålene? ")).lower() in confirmation_set:   
+        while True:
+            try:
+                question_to_check = int(input("Skriv hvilket spørsmål vil du sjekke fasiten på: (0 for å avslutte) "))
+                if question_to_check == 0: 
                     break
                 print("Svaret var: " + c["GREEN"] + vars["correct_answers"][question_to_check - 1] + c["NOCOLOR"])
                 
             except:
                 pass
+
+    with open("data.csv", "w", encoding="utf-8") as output:
+        # Hopper over første linje
+        output.write("Username, HighScore, LastScore, TimesPlayed \n")
+        write_data = vars["user_data"]
+        write_data.sort(key=lambda row: row[0].lower())
+        for line in write_data:
+            joined_line = ",".join(line)
+            output.write(joined_line + "\n")
     
     print("Takk for i dag.")
 
