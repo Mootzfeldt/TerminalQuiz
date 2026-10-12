@@ -1,3 +1,0 @@
-Username: AMUNd 
-LastScore: 1 
-HighScore: 10

@@ -345,6 +345,7 @@ def questions_engine():
 
 
 def main():
+    # Laster inn spørsmålene og bruker data.
     load_files()
 
     # Får navnet til brukene hvis det er første forsøk, ellers velkommer de tilbake.
@@ -386,6 +387,8 @@ def main():
                 output.write(f"HighScore: {vars["user_data"][2][1]}")
         else:
             output.write(f"HighScore: {vars['score']}")
+
+    # Kanskje legge til en (binær) søkingsfunksjon for å finne svarene å spørsmålene de akkurat gjorde?
 
     # Fader musikken og avslutter
     mixer.music.fadeout(2000)
