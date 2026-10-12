@@ -84,7 +84,9 @@ vars = {
     "widget_fig" : None,
     "widget_ax" : None,
     "widget_title" : None,
-    "current_textbox" : None
+    "current_textbox" : None,
+    "widget_focus_timer" : None,
+    "widget_close_timer" : None
 }
 
 def intro():
@@ -152,13 +154,17 @@ def multiple_choice_question(question_number):
 
 def update_widget(expression):
     ''' Tegner grafen til funksjonen som er skrevet inn i tekstboksen samt sjekker om det er riktig svar.
-    Skrevet av: meg selv. '''
+    Skrevet av: meg selv og KI fikset noen feil. '''
+    if vars["answer_submitted"]:
+        return
+
     correct_expression = questions[vars["question_order"][vars["current_question"]]][2]
+    figure = vars["widget_fig"]
 
     try:
         ydata = eval(expression, {'x': vars["widget_x"]})
         correct_ydata = eval(correct_expression, {'x': vars["widget_x"]})
-        vars['func'].set_ydata(ydata)
+        vars["widget_func"].set_ydata(ydata)
         vars["widget_ax"].relim()
         vars["widget_ax"].autoscale_view()
     
@@ -171,9 +177,21 @@ def update_widget(expression):
             vars["widget_title"].set_text("Feil svar.")
 
         vars["answer_submitted"] = True
-        plt.pause(1.5)
-        plt.close(vars["widget_fig"])
-    except:
+        figure.canvas.draw()
+        if vars["widget_focus_timer"] is not None:
+            vars["widget_focus_timer"].stop()
+
+        def close_figure():
+            if plt.fignum_exists(figure.number):
+                plt.close(figure)
+            vars["widget_close_timer"] = None
+
+        close_timer = figure.canvas.new_timer(interval=1500)
+        close_timer.single_shot = True
+        close_timer.add_callback(close_figure)
+        vars["widget_close_timer"] = close_timer
+        close_timer.start()
+    except (SyntaxError, NameError, TypeError, ValueError, ZeroDivisionError):
         print("Kunne ikke leses, husk å bruke python syntax. (eks: 2*x, ikke 2x)")
     
 
@@ -182,6 +200,7 @@ def widget_question(question_number):
     Skrevet av: meg selv og KI skrev vindu fokuserings biten.'''
 
     vars["widget_fig"], vars["widget_ax"] = plt.subplots()
+    figure = vars["widget_fig"]
     # Lager margin
     vars["widget_fig"].subplots_adjust(bottom = 0.3)
 
@@ -191,7 +210,7 @@ def widget_question(question_number):
 
     vars["widget_x"] = np.arange(-10, 10, 0.001)
     # Lager et tomt graf objekt for a tegne elevens svar
-    vars["func"], = vars["widget_ax"].plot(vars["widget_x"], np.zeros_like(vars["widget_x"]), lw=2)
+    vars["widget_func"], = vars["widget_ax"].plot(vars["widget_x"], np.zeros_like(vars["widget_x"]), lw=2)
     # Tegner graf som eleven skal matche
     vars["widget_question_func"] = vars["widget_ax"].plot(vars["widget_x"], eval(question_function, {'x': vars["widget_x"]}))
     
@@ -199,20 +218,18 @@ def widget_question(question_number):
     text_box = TextBox(axbox, "Evaluate", textalignment = "center")
     text_box.on_submit(update_widget)
 
-    # Automatisk fokuserer tekstboksen, så man kan skrive med engang
-    axbox = vars["widget_fig"].add_axes((0.1, 0.05, 0.8, 0.075))
-    text_box = TextBox(axbox, "Evaluate", textalignment="center")
-    text_box.on_submit(update_widget)
-
     # Fokuserer tekstboksen slik at man kan skrive med engang uten å klikke på vinduet. (skrevet av KI)
     def focus_textbox():
-        manager = plt.get_current_fig_manager()
+        if not plt.fignum_exists(figure.number):
+            return
+
+        manager = figure.canvas.manager
         window = getattr(manager, 'window', None)
         if window:
             window.attributes('-topmost', True)
             window.attributes('-topmost', False)
             window.focus_force()
-            vars["widget_fig"].canvas.get_tk_widget().focus_force()
+            figure.canvas.get_tk_widget().focus_force()
         
         # Nyere versjoner av Matplotlib har en innebygd funksjon for å starte skriving
         if hasattr(text_box, 'begin_typing'):
@@ -222,21 +239,22 @@ def widget_question(question_number):
             bbox = axbox.get_window_extent()
             mid_x = bbox.x0 + (bbox.width / 2)
             mid_y = bbox.y0 + (bbox.height / 2)
-            event = MouseEvent('button_press_event', vars["widget_fig"].canvas, mid_x, mid_y) # type: ignore
+            event = MouseEvent('button_press_event', figure.canvas, mid_x, mid_y) # type: ignore
             event.inaxes = axbox
             click_method = getattr(text_box, '_click', None)
             if click_method:
                 click_method(event)
 
     # Lager en timer som kjører focus_textbox 100 millisekunder ETTER plt.show()
-    timer = vars["widget_fig"].canvas.new_timer(interval=100)
+    timer = figure.canvas.new_timer(interval=100)
     timer.single_shot = True
     timer.add_callback(focus_textbox)
     timer.start()
 
     vars["current_textbox"] = text_box
+    vars["widget_focus_timer"] = timer
 
-    plt.show()
+    plt.show(block=True)
 
 
 def random_question(question_number):
@@ -329,6 +347,7 @@ def main():
                 print(c["YELLOW"] + " Det er en ny rekord! " + c["NOCOLOR"] + f"Din forrige rekord var {user_data[2][1]} poeng.")
             else:
                 print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {user_data[1][1]} poeng!")
+    print()
 
     with open("data.txt", "w", encoding="utf-8") as output:
         output.write(f"Username: {vars['username']} \n")
