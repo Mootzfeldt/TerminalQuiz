@@ -389,6 +389,8 @@ def main():
             output.write(f"HighScore: {vars['score']}")
 
     # Kanskje legge til en (binær) søkingsfunksjon for å finne svarene å spørsmålene de akkurat gjorde?
+    print("Vil du sjekke fasitten på et spørsmål? (Ja eller nei)")
+    confirmation_set = set()
 
     # Fader musikken og avslutter
     mixer.music.fadeout(2000)
