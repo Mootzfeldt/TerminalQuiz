@@ -9,6 +9,8 @@ from PIL import Image
 from pygame import mixer
 import numpy as np
 import plotext as plt
+from rich.console import Console
+from rich.table import Table
 
 # NYTT KONSEPT: Musikk
 mixer.init()
@@ -167,7 +169,7 @@ def multiple_choice_question(question_number):
 
 
 def update_widget(expression: str) -> None:
-    ''' Tegner grafen til funksjonen som er skrevet inn i tekstboksen samt sjekker om det er riktig svar.
+    ''' Tegner grafen til funksjonen som er gitt av brukeren samt sjekker om det er riktig svar.
     Skrevet av: meg selv og KI fikset noen feil. '''
     if vars["answer_submitted"]:
         return
@@ -188,11 +190,12 @@ def update_widget(expression: str) -> None:
         vars["widget_fig"].draw(signal)
         sys.stdout.write(vars["widget_fig"].build().string())
         sys.stdout.flush()
-        print("\033[1G\033[K" + c["GREEN"] + "Din funksjon i grønn" + c["NOCOLOR"])
+        print("\033[1G\033[K" + c["NOCOLOR"] + question[0])
 
         vars["answer_submitted"] = True
 
         # Sjekker om funksjonsverdiene til elevens funksjon og fasiten er like
+        print()
         if np.allclose(ydata, correct_ydata, equal_nan=True):
             correct_answer(expression, True, vars["current_question"])
         else:
@@ -202,6 +205,8 @@ def update_widget(expression: str) -> None:
 
 
 def _evaluate_expression(expression: str, x_value: int) -> float:
+    '''Unngar deling av 0 feil
+    Skrevet av: KI'''
     try:
         return eval(expression, {"x": x_value})
     except ZeroDivisionError:
@@ -339,6 +344,21 @@ def recursive_get_input(prompt, criteria_function, error = "Ugyldig input. Prøv
         return recursive_get_input(prompt, criteria_function, error)
 
 
+def draw_leaderboard(data):
+    console = Console()
+    table = Table(title="Levis Quiz Leaderboard")
+
+    table.add_column("Brukernavn", style="cyan", no_wrap=True)
+    table.add_column("High Score", justify="center", style="yellow")
+    table.add_column("Last Score", justify="center", style="green")
+    table.add_column("Antall forsøk", justify="center", style="white")
+
+    for row in data:
+        table.add_row(row[0].capitalize(), row[1], row[2], row[3])
+
+    console.print(table)
+
+
 def main():
     # Laster inn spørsmålene og bruker data.
     load_files()
@@ -363,10 +383,7 @@ def main():
     user = vars["user_data"][vars["user_id"]]
     high, last = int(user[1]), int(user[2])
     
-    if last == 0:
-        print()
-        user[1] = str(score)
-    elif score > high:
+    if score > high:
         print(f"{c['YELLOW']} Det er en ny rekord! {c['NOCOLOR']}Din forrige rekord var {high} poeng.")
         user[1] = str(score)
     elif score > last:
@@ -396,14 +413,11 @@ def main():
             if valg == 0:
                 break
             elif valg == 1:
-                print("| Brukernavn  | High Score | Forrige forsøk | Antall forsøk |")
-                for line in vars["user_data"]:
-                    print(f"| {line[0].capitalize():<12}|{line[1]:^12}|{line[2]:^16}|{line[3]:^15}|")
+                draw_leaderboard(vars["user_data"])
             elif valg == 2:
                 selected_user = binary_search(vars["user_data"], str(input("Skriv navn på bruker for å se statestikk: ")).strip())
                 if selected_user != -1:
-                    print("| Brukernavn  | High Score | Forrige forsøk | Antall forsøk |")
-                    print(f"| {vars["user_data"][selected_user][0].capitalize():<12}|{vars["user_data"][selected_user][1]:^12}|{vars["user_data"][selected_user][2]:^16}|{vars["user_data"][selected_user][3]:^15}|")
+                    draw_leaderboard([vars["user_data"][selected_user]])
                 else:
                     print("Bruker ikke funnet.")
 
