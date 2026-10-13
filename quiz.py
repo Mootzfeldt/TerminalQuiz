@@ -3,18 +3,17 @@ from os import environ
 environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 
 import time
+import sys
 import random as r
 from PIL import Image
 from pygame import mixer
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.widgets import TextBox
-from matplotlib.backend_bases import MouseEvent
+import plotext as plt
 
 # NYTT KONSEPT: Musikk
 mixer.init()
 mixer.music.load("levisquiz.wav")
-mixer.music.set_volume(0.3)
+mixer.music.set_volume(0.2)
 mixer.music.play(loops = -1, fade_ms = 5000)
 
 # Randomizer seeden
@@ -50,15 +49,9 @@ vars = {
     "correct_sound" : mixer.Sound("riktig.wav"),
     "wrong_sound" : mixer.Sound("feil.wav"),
     "score" : 0,
-    "widget_x" : None,
-    "widget_func" : None,
-    "widget_question_func" : None,
     "widget_fig" : None,
-    "widget_ax" : None,
-    "widget_title" : None,
-    "current_textbox" : None,
-    "widget_focus_timer" : None,
-    "widget_close_timer" : None,
+    "widget_x" : None,
+    "plot_height" : None,
 }
 
 def load_files():
@@ -96,18 +89,12 @@ def load_files():
 
     vars["question_amount"] = len(vars["questions"])
 
+
 def intro():
     ''' Spør om navn til brukeren og gir en velkomst, samt antall spørsmål.
     Skrevet av: meg selv.'''
-    while True:
-        vars["username"] = str(input(c["NOCOLOR"] + "Hva heter du? " + c["PURPLE"]))
-        username_allowed = True
-        for character in vars["username"]:
-            if not character.isalpha():
-                username_allowed = False
-        if not (len(vars["username"]) < 2 or len(vars["username"]) > 11) and username_allowed:
-            break
-        print('Navnet kan ikke brukes. Må være mellom 2 og 12 tegn og kun bokstaver.')
+
+    vars["username"] = recursive_get_input(c["NOCOLOR"] + "Hva heter du? " + c["PURPLE"], valid_name, 'Navnet kan ikke brukes. Må være mellom 2 og 12 tegn og kun bokstaver.')
 
     _user_id = binary_search(vars["user_data"], vars["username"])
     if _user_id == -1:
@@ -126,7 +113,6 @@ def intro():
               + "v" + c["RED"] + "i" + c["YELLOW"] + "s" + c["NOCOLOR"] + " Quiz! Din rekord er " 
               + c["GREEN"] + str(vars["user_data"][vars["user_id"]][1]) + c["NOCOLOR"] + " poeng, greier du å slå det?")
     
-
 
 def correct_answer(answer, is_correct, question_number):
     ''' Tar inn svaret, spørsmålnummeret og om svaret er riktig og gir tilbakemelding,
@@ -180,131 +166,73 @@ def multiple_choice_question(question_number):
             return True
 
 
-def update_widget(expression):
+def update_widget(expression: str) -> None:
     ''' Tegner grafen til funksjonen som er skrevet inn i tekstboksen samt sjekker om det er riktig svar.
     Skrevet av: meg selv og KI fikset noen feil. '''
     if vars["answer_submitted"]:
         return
 
-    correct_expression = vars["questions"][vars["question_order"][vars["current_question"]]][2]
-    figure = vars["widget_fig"]
+    question = vars["questions"][vars["question_order"][vars["current_question"]]]
+    correct_expression = question[2]
+
+    print("\033[u\033[1G", end="")
 
     try:
-        ydata = eval(expression, {'x': vars["widget_x"]})
-        correct_ydata = eval(correct_expression, {'x': vars["widget_x"]})
-        vars["widget_func"].set_ydata(ydata)
-        vars["widget_ax"].relim()
-        vars["widget_ax"].autoscale_view()
-    
-        # Sjekker om funksjonsverdiene til elevens funksjon og fasiten er like
-        if np.allclose(ydata, correct_ydata):
-            correct_answer(expression, True, vars["current_question"])
-            vars["widget_title"].set_text("Riktig svar!")
-        else:
-            correct_answer(expression, False, vars["current_question"])
-            vars["widget_title"].set_text("Feil svar.")
+        ydata = [_evaluate_expression(expression, value) for value in vars["widget_x"]]
+        correct_ydata = [_evaluate_expression(correct_expression, value) for value in vars["widget_x"]]
+
+        new_function_values = [_evaluate_expression(expression, value) for value in vars["widget_x"]]
+        signal = vars["widget_fig"].signal(vars["widget_x"], new_function_values).lines()
+
+        vars["widget_fig"].interactive(False)
+        vars["widget_fig"].draw(signal)
+        sys.stdout.write(vars["widget_fig"].build().string())
+        sys.stdout.flush()
+        print("\033[1G\033[K" + c["GREEN"] + "Din funksjon i grønn" + c["NOCOLOR"])
 
         vars["answer_submitted"] = True
-        figure.canvas.draw()
-        if vars["widget_focus_timer"] is not None:
-            vars["widget_focus_timer"].stop()
 
-        def close_figure():
-            if plt.fignum_exists(figure.number):
-                plt.close(figure)
-            vars["widget_close_timer"] = None
+        # Sjekker om funksjonsverdiene til elevens funksjon og fasiten er like
+        if np.allclose(ydata, correct_ydata, equal_nan=True):
+            correct_answer(expression, True, vars["current_question"])
+        else:
+            correct_answer(expression, False, vars["current_question"])
+    except SyntaxError:
+        print("Kunne ikke leses, husk å bruke python syntax. (eks: 2*x, ikke 2x)")   
 
-        close_timer = figure.canvas.new_timer(interval=1500)
-        close_timer.single_shot = True
-        close_timer.add_callback(close_figure)
-        vars["widget_close_timer"] = close_timer
-        close_timer.start()
-    except:
-        print("Kunne ikke leses, husk å bruke python syntax. (eks: 2*x, ikke 2x)")
-    
 
-def widget_question(question_number):
+def _evaluate_expression(expression: str, x_value: int) -> float:
+    try:
+        return eval(expression, {"x": x_value})
+    except ZeroDivisionError:
+        return np.nan
+
+
+def graph_question(question_number):
     ''' Stiller brukeren et spørsmål med matplotlib graf og widget.
-    Skrevet av: meg selv og KI skrev vindu fokuserings biten.'''
+    Skrevet av meg selv.'''
+    fig = plt.figure
+    vars["widget_fig"] = fig
 
-    vars["widget_fig"], vars["widget_ax"] = plt.subplots()
-    figure = vars["widget_fig"]
-    # Lager margin
-    vars["widget_fig"].subplots_adjust(bottom = 0.3)
+    fig.clear()
+    fig.interactive(False)
+    fig.theme("dark")
 
-    # Henter data fra questions og setter tittel
-    vars["widget_title"] = vars["widget_ax"].set_title(vars["questions"][question_number][0])
+    fig.plot_size(40, 15)
+
     question_function = vars["questions"][question_number][2]
+    vars["widget_x"] = list(np.arange(-2, 21, 0.001))
+    vars["widget_x"] = [int(value) for value in vars["widget_x"]]
 
-    vars["widget_x"] = np.arange(-10, 10, 0.001)
-    # Lager et tomt graf objekt for a tegne elevens svar
-    vars["widget_func"], = vars["widget_ax"].plot(vars["widget_x"], np.zeros_like(vars["widget_x"]), lw=2)
-    # Tegner graf som eleven skal matche
-    vars["widget_question_func"] = vars["widget_ax"].plot(vars["widget_x"], eval(question_function, {'x': vars["widget_x"]}))
-    
-    axbox = vars["widget_fig"].add_axes((0.1, 0.05, 0.8, 0.075))
-    text_box = TextBox(axbox, "Evaluate", textalignment = "center")
-    text_box.on_submit(update_widget)
+    function_values = [_evaluate_expression(question_function, value) for value in vars["widget_x"]]
 
-    # Fokuserer tekstboksen slik at man kan skrive med engang uten å klikke på vinduet. (skrevet av KI)
-    def focus_textbox():
-        if not plt.fignum_exists(figure.number):
-            return
-
-        manager = figure.canvas.manager
-        window = getattr(manager, 'window', None)
-        if window:
-            canvas_widget = figure.canvas.get_tk_widget() # type: ignore
-            window.deiconify()
-            window.lift()
-            window.attributes('-topmost', True)
-            window.attributes('-topmost', False)
-            window.update_idletasks()
-            window.focus_set()
-            window.focus_force()
-            window.tk.call('raise', window._w)
-            canvas_widget.focus_set()
-            canvas_widget.focus_force()
-            tk_focus_force = getattr(canvas_widget, 'tk_focus_force', None)
-            if tk_focus_force:
-                tk_focus_force()
-            canvas_widget.event_generate(
-                '<ButtonPress-1>',
-                x=canvas_widget.winfo_width() // 2,
-                y=canvas_widget.winfo_height() - 40,
-            )
-            canvas_widget.event_generate(
-                '<ButtonRelease-1>',
-                x=canvas_widget.winfo_width() // 2,
-                y=canvas_widget.winfo_height() - 40,
-            )
-        
-        # begin_typing() only captures key events; the synthetic click also
-        # activates the textbox and places the cursor in it.
-        bbox = axbox.get_window_extent()
-        mid_x = bbox.x0 + (bbox.width / 2)
-        mid_y = bbox.y0 + (bbox.height / 2)
-        event = MouseEvent('button_press_event', figure.canvas, mid_x, mid_y) # type: ignore
-        event.inaxes = axbox
-        click_method = getattr(text_box, '_click', None)
-        if click_method:
-            click_method(event)
-
-    vars["current_textbox"] = text_box
-
-    plt.show(block=False)
-    figure.canvas.draw()
-
-    # Start the focus timer after the window has been shown so the backend
-    # can deliver the callback while the figure-scoped event loop is running.
-    timer = figure.canvas.new_timer(interval=100)
-    timer.single_shot = True
-    timer.add_callback(focus_textbox)
-    vars["widget_focus_timer"] = timer
-    timer.start()
-
-    while plt.fignum_exists(figure.number):
-        plt.pause(0.05)
+    signal = fig.signal(vars["widget_x"], function_values).lines()
+    fig.draw(signal)
+    fig.title(f"Spørsmål {vars["current_question"]+ 1}")
+    fig.interactive(True)
+    print("\033[s", end="")
+    sys.stdout.write(fig.build().string())
+    sys.stdout.flush()
 
 
 def random_question(question_number):
@@ -345,18 +273,21 @@ def questions_engine():
     vars["question_order"] = list(range(vars["question_amount"]))
     r.shuffle(vars["question_order"])
     while not quiz_completed and not vars["game_over"]:
-        print(c["NOCOLOR"] + "Spørsmål" + c["GREEN"] + f" {vars['current_question'] + 1}" + c["NOCOLOR"] + ": ", end = "")
-        print("(Du har " + c["RED"] + str(vars['life']) + c["NOCOLOR"] + " liv igjen.)")
+        print(f"{c["NOCOLOR"]}Spørsmål{c["GREEN"]} {vars['current_question'] + 1} {c["NOCOLOR"]}: ", end = "")
+        print(f"(Du har{c["RED"]} {str(vars['life'])}{c["NOCOLOR"]} liv igjen.)")
         if vars["questions"][vars["question_order"][vars["current_question"]]][1] == "multiple_choice":
             while not multiple_choice_question(vars["question_order"][vars["current_question"]]):
                 if vars["life"] < 1:
                     break
             vars["current_question"] += 1
         elif vars["questions"][vars["question_order"][vars["current_question"]]][1] == "widget":
+            graph_question(vars["question_order"][vars["current_question"]])
             while not vars["answer_submitted"]:
                 if vars["life"] < 1:
                     break
-                widget_question(vars["question_order"][vars["current_question"]])
+                print(c["NOCOLOR"] + vars["questions"][vars["question_order"][vars["current_question"]]][0])
+                expression = input("Velg svar alternativ: " + c["YELLOW"])
+                update_widget(expression)
             vars["current_question"] += 1
             vars["answer_submitted"] = False
         elif vars["questions"][vars["question_order"][vars["current_question"]]][1] == "random":
@@ -388,6 +319,26 @@ def binary_search(data, target):
     return -1
 
 
+def valid_name(string):
+    if string.isalpha() and 2 <= len(string) <= 12:
+        return string
+    return False
+
+
+def recursive_get_input(prompt, criteria_function, error = "Ugyldig input. Prøv igjen."):
+    user_input = input(prompt)
+    try:
+        result = criteria_function(user_input)
+
+        if result is False:
+            raise ValueError
+
+        return result
+    except:
+        print(f"{c['RED']}{error}{c['NOCOLOR']}")
+        return recursive_get_input(prompt, criteria_function, error)
+
+
 def main():
     # Laster inn spørsmålene og bruker data.
     load_files()
@@ -406,71 +357,63 @@ def main():
     # Starter quizen
     questions_engine()
 
-    print(c["NOCOLOR"] + "Du fikk totalt " + c["GREEN"] + str(vars["score"]) + c["NOCOLOR"] + " poeng!", end = '')
-    if len(vars["user_data"]) > vars["user_id"]:
-        if int(vars["user_data"][vars["user_id"]][2]) != 0:
-            if vars["score"] > int(vars["user_data"][vars["user_id"]][2]):
-                if vars["score"] > int(vars["user_data"][vars["user_id"]][1]):
-                    print(c["YELLOW"] + " Det er en ny rekord! " + c["NOCOLOR"] + f"Din forrige rekord var {vars["user_data"][vars["user_id"]][1]} poeng.")
-                    vars["user_data"][vars["user_id"]][1] = str(vars["score"])
-                    vars["user_data"][vars["user_id"]][2] = str(vars["score"])
-                else:
-                    print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {vars["user_data"][vars["user_id"]][1]} poeng!")
-                    vars["user_data"][vars["user_id"]][2] = str(vars["score"])
-            else:
-                print()
-                vars["user_data"][vars["user_id"]][2] = str(vars["score"])
-        else:
-            print()
-            vars["user_data"][vars["user_id"]][1] = str(vars["score"])
-            vars["user_data"][vars["user_id"]][2] = str(vars["score"])
+    score = vars["score"]
+    print(f"{c['NOCOLOR']}Du fikk totalt {c['GREEN']}{score}{c['NOCOLOR']} poeng!", end='')
+
+    user = vars["user_data"][vars["user_id"]]
+    high, last = int(user[1]), int(user[2])
+    
+    if last == 0:
+        print()
+        user[1] = str(score)
+    elif score > high:
+        print(f"{c['YELLOW']} Det er en ny rekord! {c['NOCOLOR']}Din forrige rekord var {high} poeng.")
+        user[1] = str(score)
+    elif score > last:
+        print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {last} poeng!")
     else:
         print()
-    vars["user_data"][vars["user_id"]][3] = str(int(vars["user_data"][vars["user_id"]][3]) + 1)
+        
+    user[2] = str(score)
+    user[3] = str(int(user[3]) + 1)
+
+
+    with open("data.csv", "w", encoding="utf-8") as output:
+            # Hopper over første linje
+            output.write("Username, HighScore, LastScore, TimesPlayed \n")
+            write_data = vars["user_data"]
+            write_data.sort(key=lambda row: row[0].lower())
+            for line in write_data:
+                joined_line = ",".join(line)
+                output.write(joined_line + "\n")
+
 
     confirmation_set = set(["ja", "j", "yes","y", "1"])
 
     if str(input("Vil du se leaderboardet? ")).lower() in confirmation_set:
         while True:
-            try:
-                valg = int(input("Vil du se hele (1) eller sjekke en spesifikk bruker (2)? (0 for å avslutte) ")) 
-                if valg == 0:
-                    break
-                elif valg == 1:
+            valg = recursive_get_input("Vil du se hele (1) eller sjekke en spesifikk bruker (2)? (0 for å avslutte) ", int)
+            if valg == 0:
+                break
+            elif valg == 1:
+                print("| Brukernavn  | High Score | Forrige forsøk | Antall forsøk |")
+                for line in vars["user_data"]:
+                    print(f"| {line[0].capitalize():<12}|{line[1]:^12}|{line[2]:^16}|{line[3]:^15}|")
+            elif valg == 2:
+                selected_user = binary_search(vars["user_data"], str(input("Skriv navn på bruker for å se statestikk: ")).strip())
+                if selected_user != -1:
                     print("| Brukernavn  | High Score | Forrige forsøk | Antall forsøk |")
-                    for line in vars["user_data"]:
-                        print(f"| {line[0].capitalize():<12}|{line[1]:^12}|{line[2]:^16}|{line[3]:^15}|")
-                elif valg == 2:
-                    selected_user = binary_search(vars["user_data"], str(input("Skriv navn på bruker for å se statestikk: ")).strip())
-                    if selected_user != -1:
-                        print("| Brukernavn  | High Score | Forrige forsøk | Antall forsøk |")
-                        print(f"| {vars["user_data"][selected_user][0].capitalize():<12}|{vars["user_data"][selected_user][1]:^12}|{vars["user_data"][selected_user][2]:^16}|{vars["user_data"][selected_user][3]:^15}|")
-                    else:
-                        print("Bruker ikke funnet.")
+                    print(f"| {vars["user_data"][selected_user][0].capitalize():<12}|{vars["user_data"][selected_user][1]:^12}|{vars["user_data"][selected_user][2]:^16}|{vars["user_data"][selected_user][3]:^15}|")
                 else:
-                    pass
-            except:
-                pass
-    
+                    print("Bruker ikke funnet.")
+
+
     if str(input("Vil du sjekke fasitten på et av spørsmålene? ")).lower() in confirmation_set:   
         while True:
-            try:
-                question_to_check = int(input("Skriv hvilket spørsmål vil du sjekke fasiten på: (0 for å avslutte) "))
-                if question_to_check == 0: 
-                    break
-                print("Svaret var: " + c["GREEN"] + vars["correct_answers"][question_to_check - 1] + c["NOCOLOR"])
-                
-            except:
-                pass
-
-    with open("data.csv", "w", encoding="utf-8") as output:
-        # Hopper over første linje
-        output.write("Username, HighScore, LastScore, TimesPlayed \n")
-        write_data = vars["user_data"]
-        write_data.sort(key=lambda row: row[0].lower())
-        for line in write_data:
-            joined_line = ",".join(line)
-            output.write(joined_line + "\n")
+            question_to_check = recursive_get_input("Skriv hvilket spørsmål vil du sjekke fasiten på: (0 for å avslutte) ", int)
+            if question_to_check == 0: 
+                break
+            print("Svaret var: " + c["GREEN"] + vars["correct_answers"][question_to_check - 1] + c["NOCOLOR"])
     
     print("Takk for i dag.")
 

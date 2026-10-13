@@ -1,2 +1,5 @@
 .DS_Store
 test.py
+.vscode/settings.json
+__pycache__/quiz.cpython-313.pyc
+test.py
