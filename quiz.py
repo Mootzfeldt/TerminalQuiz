@@ -18,6 +18,12 @@ mixer.music.load("levisquiz.wav")
 mixer.music.set_volume(0.2)
 mixer.music.play(loops = -1, fade_ms = 5000)
 
+plt.add_theme("levis theme",
+              canvas = "dark blue",                            # canvas background color
+              text = ("orange", "dark blue"),                       # axes, rulers, labels and legend pixel
+              sequence = ["pink", "green", "pink"],     # signal colors
+              grid = "blue")                                  # grid lines color
+
 # Randomizer seeden
 r.seed(r.random())
 
@@ -221,7 +227,7 @@ def graph_question(question_number):
 
     fig.clear()
     fig.interactive(False)
-    fig.theme("dark")
+    fig.theme("levis theme")
 
     fig.plot_size(40, 15)
 
