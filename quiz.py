@@ -448,6 +448,13 @@ def main():
     
     print("Takk for i dag.")
 
+    if score > high:
+        plt.gif("myne.gif", loop = True)
+    elif score > last:
+        plt.gif("thumbs.gif", loop = True)
+    else:
+        plt.gif("car.gif", loop = True)
+
     # Fader musikken og lukker programmet.
     mixer.music.fadeout(2000)
     time.sleep(2)
