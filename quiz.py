@@ -169,43 +169,51 @@ def multiple_choice_question(question_number):
             return True
 
 
-def update_widget(expression: str) -> None:
+def update_widget(expression: str) -> bool:
     ''' Tegner grafen til funksjonen som er gitt av brukeren samt sjekker om det er riktig svar.
     Skrevet av: meg selv og KI fikset en del feil. '''
 
     # NYTT KONSEPT: Terminal graf
     if vars["answer_submitted"]:
-        return
+        return False
 
     question = vars["questions"][vars["question_order"][vars["current_question"]]]
     correct_expression = question[2]
 
-    # Denne og de neste rare printsene er for å printe en ny graf over en gammel en i konsollen.
-    print("\033[u\033[1G", end="")
-
     try:
         ydata = [_evaluate_expression(expression, value) for value in vars["widget_x"]]
         correct_ydata = [_evaluate_expression(correct_expression, value) for value in vars["widget_x"]]
+    except (SyntaxError, NameError, TypeError, ValueError, OverflowError):
+        # Do not restore the graph cursor for invalid input.
+        return False
 
-        new_function_values = [_evaluate_expression(expression, value) for value in vars["widget_x"]]
-        signal = vars["widget_fig"].signal(vars["widget_x"], new_function_values).lines()
+    is_correct = np.allclose(ydata, correct_ydata, equal_nan=True)
 
-        vars["widget_fig"].interactive(False)
-        vars["widget_fig"].draw(signal)
-        sys.stdout.write(vars["widget_fig"].build().string())
-        sys.stdout.flush()
-        print("\033[1G\033[K" + c["NOCOLOR"] + question[0])
+    # Restore the graph cursor only after the expression has been evaluated
+    # successfully. This keeps repeated invalid attempts out of the graph area.
+    # The graph, question, blank line, and prompt occupy a fixed number of rows.
+    # Using that layout is more reliable than relying on the terminal's saved
+    # cursor position after input() has echoed an answer.
+    rows_to_graph = vars["plot_height"] + 3
+    print(f"\033[{rows_to_graph}A\033[1G", end="")
+    signal = vars["widget_fig"].signal(vars["widget_x"], ydata).lines()
 
-        vars["answer_submitted"] = True
+    vars["widget_fig"].interactive(False)
+    vars["widget_fig"].draw(signal)
+    sys.stdout.write(vars["widget_fig"].build().string())
+    sys.stdout.flush()
+    # Remove prompts and errors left by earlier invalid attempts.
+    print("\033[1G\033[J" + c["NOCOLOR"] + question[0])
 
-        # Sjekker om funksjonsverdiene til elevens funksjon og fasiten er like
-        print()
-        if np.allclose(ydata, correct_ydata, equal_nan=True):
-            correct_answer(expression, True, vars["current_question"])
-        else:
-            correct_answer(expression, False, vars["current_question"])
-    except SyntaxError:
-        print("Kunne ikke leses, husk å bruke python syntax. (eks: 2*x, ikke 2x)")   
+    vars["answer_submitted"] = True
+
+    # Print feedback only after the graph has been completely redrawn.
+    print()
+    if is_correct:
+        correct_answer(expression, True, vars["current_question"])
+    else:
+        correct_answer(expression, False, vars["current_question"])
+    return True
 
 
 def _evaluate_expression(expression: str, x_value: int) -> float:
@@ -232,8 +240,9 @@ def graph_question(question_number):
     fig.plot_size(40, 15)
 
     question_function = vars["questions"][question_number][2]
-    vars["widget_x"] = list(np.arange(-2, 21, 0.001))
-    vars["widget_x"] = [int(value) for value in vars["widget_x"]]
+    # A terminal graph only has 40 columns, so thousands of samples add a lot
+    # of work without improving the rendered result.
+    vars["widget_x"] = list(np.linspace(-2, 20, 201))
 
     function_values = [_evaluate_expression(question_function, value) for value in vars["widget_x"]]
 
@@ -241,7 +250,7 @@ def graph_question(question_number):
     fig.draw(signal)
     fig.title(f"Spørsmål {vars["current_question"]+ 1}")
     fig.interactive(True)
-    print("\033[s", end="")
+    vars["plot_height"] = 15
     sys.stdout.write(fig.build().string())
     sys.stdout.flush()
 
@@ -294,12 +303,12 @@ def questions_engine():
             vars["current_question"] += 1
         elif vars["questions"][vars["question_order"][vars["current_question"]]][1] == "widget":
             graph_question(vars["question_order"][vars["current_question"]])
-            while not vars["answer_submitted"]:
-                if vars["life"] < 1:
-                    break
-                print(c["NOCOLOR"] + vars["questions"][vars["question_order"][vars["current_question"]]][0])
-                expression = input("Velg svar alternativ: " + c["YELLOW"])
-                update_widget(expression)
+            print(c["NOCOLOR"] + vars["questions"][vars["question_order"][vars["current_question"]]][0])
+            print()
+            _get_widget_answer(
+                f"Skriv funksjonen: {c["YELLOW"]}",
+                f"{c['RED']}Kunne ikke leses, husk å bruke python syntax. (eks: 2*x, ikke 2x){c['NOCOLOR']}",
+            )
             vars["current_question"] += 1
             vars["answer_submitted"] = False
         elif vars["questions"][vars["question_order"][vars["current_question"]]][1] == "random":
@@ -341,20 +350,55 @@ def valid_name(string):
     return False
 
 
+def valid_function(string):
+    for letter in string:
+        if letter.isalpha():
+            if letter != "x":
+                return False
+        elif letter.isnumeric():
+            continue
+        elif letter in {"*", "/", "+", "-", ".", "(", ")"}:
+            continue
+        else:
+            return False
+    return string
+
+
 def recursive_get_input(prompt, criteria_function, error = "Ugyldig input. Prøv igjen."):
-    ''' Rekursivt sjekker om input oppfyllet et kriterie. 
+    ''' Sjekker input mot et kriterie uten å bygge opp rekursive kall.
     Skrevet av: meg selv.'''
-    user_input = input(prompt)
-    try:
-        result = criteria_function(user_input)
+    while True:
+        user_input = input(prompt)
+        try:
+            result = criteria_function(user_input)
 
-        if result is False:
-            raise ValueError
+            if result is False:
+                raise ValueError
 
-        return result
-    except:
-        print(f"{c["RED"]}{error}{c["NOCOLOR"]}")
-        return recursive_get_input(prompt, criteria_function, error)
+            return result
+        except (ValueError, TypeError, SyntaxError):
+            print(f"{c["RED"]}{error}{c["NOCOLOR"]}")
+
+
+def _get_widget_answer(prompt, error):
+    """Reads a widget answer while reusing one error line and one prompt line."""
+    input_prompt = prompt
+
+    while True:
+        expression = input(input_prompt)
+        if valid_function(expression) is not False and update_widget(expression):
+            return
+
+        # input() leaves the cursor on the line below the submitted answer.
+        # Repaint the reserved error and prompt lines instead of appending output.
+        sys.stdout.write(
+            "\033[2A\r\033[2K"
+            + error
+            + "\033[1B\r\033[2K"
+            + prompt
+        )
+        sys.stdout.flush()
+        input_prompt = ""
 
 
 def draw_leaderboard(data):
