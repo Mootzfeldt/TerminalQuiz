@@ -353,8 +353,10 @@ def valid_name(string):
 def valid_question_number(string):
     try:
         number = int(string)
-        if number < 1 or number > vars["current_question"]:
+        if number < 0 or number > vars["current_question"]:
             return False
+        elif number == 0:
+            return 0
         return number
     except:
         return False
