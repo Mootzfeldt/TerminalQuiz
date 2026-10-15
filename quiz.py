@@ -350,6 +350,16 @@ def valid_name(string):
     return False
 
 
+def valid_question_number(string):
+    try:
+        number = int(string)
+        if number < 1 or number > vars["current_question"]:
+            return False
+        return number
+    except:
+        return False
+
+
 def valid_function(string):
     for letter in string:
         if letter.isalpha():
@@ -485,7 +495,7 @@ def main():
 
     if str(input("Vil du sjekke fasitten på et av spørsmålene? ")).lower() in confirmation_set:   
         while True:
-            question_to_check = recursive_get_input("Skriv hvilket spørsmål vil du sjekke fasiten på: (0 for å avslutte) ", int)
+            question_to_check = recursive_get_input("Skriv hvilket spørsmål vil du sjekke fasiten på: (0 for å avslutte) ", valid_question_number, "Ugyldig spørsmål nummer.")
             if question_to_check == 0: 
                 break
             print("Svaret var: " + c["GREEN"] + vars["correct_answers"][question_to_check - 1] + c["NOCOLOR"])
