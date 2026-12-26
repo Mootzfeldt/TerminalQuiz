@@ -14,7 +14,7 @@ from rich.table import Table
 
 # Avspilling av musikk
 mixer.init()
-mixer.music.load("levisquiz.wav")
+mixer.music.load("music.wav")
 mixer.music.set_volume(0.2)
 mixer.music.play(loops = -1, fade_ms = 5000)
 
@@ -55,8 +55,8 @@ vars = {
     "answer_submitted" : False,
     "correct_answers" : [],
     "random_question_seeds" : [],
-    "correct_sound" : mixer.Sound("riktig.wav"),
-    "wrong_sound" : mixer.Sound("feil.wav"),
+    "correct_sound" : mixer.Sound("correct.wav"),
+    "wrong_sound" : mixer.Sound("incorrect.wav"),
     "score" : 0,
     "widget_fig" : None,
     "widget_x" : None,
@@ -505,11 +505,11 @@ def main():
     print("Takk for i dag.")
 
     if score > high:
-        plt.gif("myne.gif", loop = True)
+        plt.gif("great.gif", loop = True)
     elif score > last:
         plt.gif("thumbs.gif", loop = True)
     else:
-        plt.gif("car.gif", loop = True)
+        plt.gif("bad.gif", loop = True)
 
     # Fader musikken og lukker programmet.
     mixer.music.fadeout(2000)
