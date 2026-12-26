@@ -1,118 +1,118 @@
 question text |multiple_choice |answer |alternative 1 |alternative 2 |alternative 3 |alternative 4 |...
 question text |random 
 question text |widget |function |help_text |func_is_visible 
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Regn ut: |random
-Hva er verdien av x i ligningen 2x + 4 = 10? |multiple_choice |3 |2 |4 |5
-Løs ligningen: 3x - 5 = x + 7 |multiple_choice |6 |1 |-1 |12
-Forenkle uttrykket: 2a + 3b - a + b |multiple_choice |a + 4b |3a + 4b |a + 2b |2a + 3b
-Hva er x når 5(x - 2) = 15? |multiple_choice |5 |3 |1 |7
-Løs ligningen: x/4 = 8 |multiple_choice |32 |2 |12 |4
-Regn ut verdien av 3^3 |multiple_choice |27 |9 |6 |81
-Hva er kvadratroten av 144? |multiple_choice |12 |14 |16 |10
-Skriv 0.0045 på standardform. |multiple_choice |4.5 * 10^-3 |4.5 * 10^3 |4.5 * 10^-4 |45 * 10^-3
-Regn ut: 2 + 3 * 4 |multiple_choice |14 |20 |9 |12
-Forenkle uttrykket: x^2 * x^3 |multiple_choice |x^5 |x^6 |x^1 |2x^5
-En genser koster 400 kr, men er på 25% tilbud. Hva koster genseren nå? |multiple_choice |300 kr |100 kr |350 kr |375 kr
-Hva er 15% av 200 kr? |multiple_choice |30 kr |15 kr |20 kr |45 kr
-Hva er vekstfaktoren for en økning på 12%? |multiple_choice |1.12 |0.12 |12 |1.88
-Hva er vekstfaktoren for en nedgang på 15%? |multiple_choice |0.85 |0.15 |1.15 |-0.15
-Hvis du setter 1000 kr i banken med 2% rente, hvor mye har du etter ett år? |multiple_choice |1020 kr |1002 kr |1200 kr |102 kr
-Gjør om 3/4 til prosent. |multiple_choice |75% |34% |43% |25%
-Hva er 1/8 som desimaltall? |multiple_choice |0.125 |0.8 |0.18 |1.8
-Du tjener 150 kr i timen. Hvor mye tjener du på 7,5 timer? |multiple_choice |1125 kr |1050 kr |1150 kr |1200 kr
-En vare koster 500 kr inkludert 25% mva. Hva er prisen uten mva? |multiple_choice |400 kr |375 kr |425 kr |475 kr
-Regn ut 10% av 50% av 200. |multiple_choice |10 |20 |5 |25
-Hva kalles en trekant der en vinkel er 90 grader? |multiple_choice |Rettvinklet trekant |Likesidet trekant |Likebeint trekant |Spissvinklet trekant
-Hva er summen av vinklene i en trekant? |multiple_choice |180 grader |360 grader |90 grader |270 grader
-Hva er formelen for arealet av en sirkel? |multiple_choice |pi * r^2 |2 * pi * r |pi * d |l * b
-Finn arealet av en rettvinklet trekant med grunnlinje 4 cm og høyde 3 cm. |multiple_choice |6 cm^2 |12 cm^2 |7 cm^2 |10 cm^2
-Pytagoras læresetning (a^2 + b^2 = c^2) gjelder for hvilken type figur? |multiple_choice |Rettvinklet trekant |Alle trekanter |Firkanter |Sirkler
-Hva er lengden til hypotenusen hvis katetene er 3 cm og 4 cm? |multiple_choice |5 cm |7 cm |6 cm |12 cm
-Hva er omkretsen av en sirkel med diameter 10 cm? (Bruk pi = 3.14) |multiple_choice |31.4 cm |314 cm |15.7 cm |62.8 cm
-Hva er summen av vinklene i en firkant? |multiple_choice |360 grader |180 grader |270 grader |540 grader
-Hvor mange grader er hver vinkel i en likesidet trekant? |multiple_choice |60 grader |90 grader |45 grader |180 grader
-Hva er arealet av et parallellogram med grunnlinje 8 og høyde 5? |multiple_choice |40 |20 |13 |26
-Hva er formelen for volumet av en sylinder? |multiple_choice |pi * r^2 * h |pi * r * h |2 * pi * r * h |1/3 * pi * r^2 * h
-Hva er volumet av en terning med sider på 3 cm? |multiple_choice |27 cm^3 |9 cm^3 |18 cm^3 |81 cm^3
-Hvilken 3D-figur har 6 kvadratiske sider? |multiple_choice |Terning |Sylinder |Kule |Prisme
-Hva er formelen for volumet av en kjegle? |multiple_choice |(pi * r^2 * h) / 3 |pi * r^2 * h |(4 * pi * r^3) / 3 |l * b * h
-Hvor mange kanter har en terning? |multiple_choice |12 |8 |6 |10
-Hvis volumet av et prisme er 100 cm^3 og grunnflaten er 25 cm^2, hva er høyden? |multiple_choice |4 cm |75 cm |125 cm |5 cm
-Hvor mange hjørner har en pyramide med en firkantet grunnflate? |multiple_choice |5 |4 |6 |8
-Regn ut overflaten (overflatearealet) av en terning med sidelengde 2 cm. |multiple_choice |24 cm^2 |8 cm^2 |12 cm^2 |16 cm^2
-1 liter er det samme som? |multiple_choice |1 dm^3 |1 cm^3 |1 m^3 |10 dm^3
-Hvor mange milliliter er det i en halv liter? |multiple_choice |500 ml |50 ml |5 ml |5000 ml
-Hva er medianen av tallene 1, 3, 3, 5, 8? |multiple_choice |3 |4 |5 |8
-Hva er typetallet i tallrekken 2, 4, 4, 5, 7? |multiple_choice |4 |2 |5 |7
-Hva er gjennomsnittet av 4, 6 og 8? |multiple_choice |6 |5 |7 |18
-Hva er sannsynligheten for å slå en 6-er med en vanlig sekssidet terning? |multiple_choice |1/6 |1/2 |1/3 |1/5
-Hva er sannsynligheten for å få mynt når du kaster en mynt? |multiple_choice |1/2 |1/4 |1/3 |1
-I en krukke er det 3 røde og 2 blå kuler. Hva er sannsynligheten for å trekke en rød kule? |multiple_choice |3/5 |2/5 |1/3 |1/5
-En hendelse som er helt sikker, har sannsynligheten: |multiple_choice |1 |0 |0.5 |100
-Hva er variasjonsbredden i datasettet 2, 5, 9, 12? |multiple_choice |10 |2 |12 |7
-Kaster du to terninger, hva er sjansen for å få summen 2 (øyeantall 1 og 1)? |multiple_choice |1/36 |1/12 |1/6 |1/18
-Hva er sannsynligheten for å trekke spar ess fra en kortstokk med 52 kort? |multiple_choice |1/52 |1/13 |4/52 |1/4
-Hvilken av disse er en lineær funksjon? |multiple_choice |y = 2x + 3 |y = x^2 |y = 1/x |y = 2^x
-Hva er stigningstallet i funksjonen y = -3x + 5? |multiple_choice |-3 |5 |x |y
-Hvor skjærer grafen y = 4x - 2 y-aksen? |multiple_choice |-2 |4 |2 |0
-Hvilket punkt ligger i origo i et koordinatsystem? |multiple_choice |(0,0) |(1,1) |(0,1) |(1,0)
-Finn verdien av f(x) = 2x - 1 når x = 3. |multiple_choice |5 |6 |4 |7
-Hvis y = x^2, hva er y når x = -4? |multiple_choice |16 |-16 |8 |-8
-Hvilken kvadrant ligger punktet (-2, -3) i? |multiple_choice |3. kvadrant |1. kvadrant |2. kvadrant |4. kvadrant
-Skriv 3.5 * 10^4 som et vanlig tall. |multiple_choice |35000 |350 |3500 |350000
-Regn ut: (2^3)^2 |multiple_choice |64 |32 |16 |8
-Hvor mange promille er 1%? |multiple_choice |10 |100 |0.1 |1
-Hva er funksjonsuttrykket for prisen av x epler som koster 7 kroner per stykk? |widget |7*x
-Et mobilabonnement har 99 kr i fastpris og koster 2 kr per ringeminutt (x). Skriv funksjonen for totalprisen. |widget |99 + 2*x
-Skriv uttrykket for arealet av et kvadrat med sidelengde x. |widget |x**2
-Hva er omkretsen av et kvadrat med sidelengde x? |widget |4*x
-En snekker tar 500 kr i oppmøte og deretter 800 kr per time (x). Hva er funksjonsuttrykket for prisen? |widget |500 + 800*x
-Et tre er 2 meter høyt og vokser 0.15 meter hvert år. Skriv funksjonen for høyden etter x år. |widget |2 + 0.15*x
-Du kjører i 80 km/t. Skriv en funksjon for strekningen (i km) du har kjørt etter x timer. |widget |80*x
-Et basseng inneholder 1000 liter vann, og tømmes med 20 liter i minuttet (x). Hvor mye vann er igjen etter x minutter? |widget |1000 - 20*x
-Du har 5000 kr på konto og setter inn 200 kr hver uke (x). Skriv funksjonen for saldoen. |widget |5000 + 200*x
-Hvis x er radius, hva er formelen for arealet av en sirkel? (Bruk 3.14 for pi) |widget |3.14 * x**2
-Hva er funksjonen for omkretsen av en sirkel med radius x? (Bruk 3.14 for pi) |widget |2 * 3.14 * x
-Dobbelt av et tall x, pluss 5. Skriv uttrykket. |widget |2*x + 5
-Halvparten av et tall x, minus 3. Skriv uttrykket. |widget |x/2 - 3
-Kvadratet av et tall x, pluss 10. |widget |x**2 + 10
-En drosjetur koster 70 kr i startavgift og 15 kr per kilometer (x). Hva blir prisen for x km? |widget |70 + 15*x
-Leie av en el-sparkesykkel koster 10 kr å starte, og deretter 2.5 kr per minutt (x). Uttrykk prisen matematisk. |widget |10 + 2.5*x
-Skriv uttrykket for volumet av en terning med sidelengde x. |widget |x**3
-En rektangulær hage har bredde x og lengde som er 4 meter lengre enn bredden. Skriv uttrykket for hagens areal. |widget |x * (x + 4)
-Skriv uttrykket for overflatearealet til en terning med sidelengde x. |widget |6 * x**2
-Du kjøper en bil til 300000 kr, som taper seg 10% i verdi per år (vekstfaktor 0.9). Skriv funksjonsuttrykket for verdien etter x år. |widget |300000 * 0.9**x
-50 bakterier dobler seg hver time (x). Skriv funksjonsuttrykket for antall bakterier. |widget |50 * 2**x
-En genser koster x kr, men det er 30% rabatt. Skriv uttrykket for den nye prisen. |widget |0.7 * x
-Regn ut 25% av x. Skriv uttrykket som en funksjon. |widget |0.25 * x
-En klasse skal bestille x pizzaer til 150 kr per stykk. Det tilkommer et fast kjøregebyr på 49 kr. Skriv uttrykket for totalkostnaden. |widget |150*x + 49
-Summen av tre påfølgende heltall, der x er det minste tallet. |widget |x + (x + 1) + (x + 2)
-Du kjøper x flasker brus. Hver flaske inneholder 0.5 liter. Hvor mange liter brus har du totalt? |widget |0.5*x
-Konverter x timer til minutter. |widget |60*x
-Skriv uttrykket for en lineær funksjon med stigningstall 4 og konstantledd -2. |widget |4*x - 2
-Skriv uttrykket for volumet av en sylinder med grunnflate 10 og høyde x. |widget |10*x
-Et beløp på 2000 kr står på en konto med 3% årlig rente (vekstfaktor 1.03). Skriv funksjonsuttrykket for saldoen etter x år. |widget |2000 * 1.03**x
-Trekk 15 fra tallet x og gang resultatet med 4. Skriv uttrykket. |widget |4 * (x - 15)
-Hva blir x grader Celsius omgjort til Kelvin? |widget |x + 273.15
-Et rektangel har grunnlinje x og høyde x/2. Hva er formelen for arealet? |widget |x * (x/2)
-Skriv funksjonsuttrykket for prisen per person hvis x personer skal dele en regning på 1200 kr likt. |widget |1200/x
-Du fyller bensin. Prisen er 22 kr per liter (x). Hvor mye koster det? |widget |22*x
-Din lønn består av en grunnlønn på 15000 kr pluss 500 kr for hvert salg (x) du gjennomfører. Skriv funksjonen for lønnen din. |widget |15000 + 500*x
-Høyden til en ball som kastes oppover er gitt ved funksjonen -5t^2 + 10t + 2. Skriv det samme uttrykket i Python-format ved å bruke variabelen x i stedet for t. |widget |-5*x**2 + 10*x + 2
-Hvis et produkt koster x kr uten merverdiavgift, hva koster det inkludert 25% merverdiavgift? |widget |1.25*x
-Du tjener x kr i timen. Hva tjener du etter en arbeidsdag på 7.5 timer? |widget |7.5*x
-En treningsavgift koster 250 kr i måneden, pluss en innmeldingsavgift på 399 kr. Skriv funksjonen for totalprisen etter x måneder. |widget |399 + 250*x
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+Solve for x: |random
+What is the value of x in the equation 4x - 6 = 14? |multiple_choice |5 |2 |4 |8
+Solve for x: 2(x + 3) = 18 |multiple_choice |6 |7.5 |9 |3
+Simplify the expression: 5a - 2b + 3a + 4b |multiple_choice |8a + 2b |8a - 2b |2a + 6b |8a + 6b
+Expand the brackets: 3(2x - 5) |multiple_choice |6x - 15 |6x - 5 |5x - 15 |6x + 15
+What is the value of 2^5? |multiple_choice |32 |10 |16 |64
+Evaluate: 18 - 3 * 4 + 2 |multiple_choice |8 |62 |2 |14
+Simplify: y^4 * y^3 |multiple_choice |y^7 |y^12 |2y^7 |y^1
+What is the square root of 196? |multiple_choice |14 |13 |16 |12
+Solve for x: x/5 + 2 = 6 |multiple_choice |20 |4 |40 |12
+Write 0.00072 in scientific notation. |multiple_choice |7.2 * 10^-4 |7.2 * 10^4 |7.2 * 10^-3 |72 * 10^-4
+A jacket costs $80 and is discounted by 20%. What is the sale price? |multiple_choice |$64 |$60 |$16 |$72
+What is 35% of 200? |multiple_choice |70 |35 |60 |75
+Convert the fraction 5/8 to a decimal. |multiple_choice |0.625 |0.58 |0.65 |0.75
+If $500 is invested at 4% simple interest per year, how much interest is earned after 3 years? |multiple_choice |$60 |$20 |$560 |$40
+A recipe uses flour and sugar in the ratio 3:2. If you use 150 g of flour, how much sugar do you need? |multiple_choice |100 g |75 g |120 g |225 g
+What is the slope (gradient) of the line y = 4x - 7? |multiple_choice |4 |-7 |-4 |7
+Where does the line y = -2x + 9 cross the y-axis? |multiple_choice |(0, 9) |(9, 0) |(0, -2) |(-2, 9)
+If f(x) = 3x^2 - 1, what is f(2)? |multiple_choice |11 |35 |5 |13
+What is the sum of the interior angles of a pentagon? |multiple_choice |540 degrees |360 degrees |720 degrees |450 degrees
+A right triangle has legs of length 6 cm and 8 cm. What is the length of the hypotenuse? |multiple_choice |10 cm |14 cm |12 cm |9 cm
+What is the area of a triangle with base 10 cm and height 7 cm? |multiple_choice |35 cm^2 |70 cm^2 |17 cm^2 |28 cm^2
+What is the circumference of a circle with radius 5 cm? (Use pi = 3.14) |multiple_choice |31.4 cm |15.7 cm |78.5 cm |25.12 cm
+What is the area of a trapezoid with parallel sides 6 cm and 10 cm and height 4 cm? |multiple_choice |32 cm^2 |64 cm^2 |24 cm^2 |40 cm^2
+What is the volume of a rectangular prism measuring 4 cm by 5 cm by 3 cm? |multiple_choice |60 cm^3 |12 cm^3 |47 cm^3 |94 cm^3
+What is the surface area of a cube with side length 4 cm? |multiple_choice |96 cm^2 |64 cm^2 |16 cm^2 |48 cm^2
+Find the mean (average) of the numbers 4, 8, 10, 12, and 16. |multiple_choice |10 |12 |9 |11
+What is the median of the data set 7, 2, 9, 4, 15, 6? |multiple_choice |6.5 |6 |7 |5.5
+What is the range of the numbers 14, 3, 21, 8, 19? |multiple_choice |18 |16 |21 |3
+A bag contains 4 green marbles, 3 yellow marbles, and 5 blue marbles. What is the probability of picking a yellow marble? |multiple_choice |1/4 |1/3 |3/10 |5/12
+If you flip two fair coins, what is the probability of getting two heads? |multiple_choice |1/4 |1/2 |1/3 |3/4
+In Python, which keyword is used to define a function? |multiple_choice |def |func |function |define
+What is the output of print(17 % 5) in Python? |multiple_choice |2 |3 |3.4 |5
+What is the result of 17 // 5 in Python? |multiple_choice |3 |2 |3.4 |4
+Which data type represents True or False values in programming? |multiple_choice |Boolean |Integer |String |Float
+What is the output of print("Py" + "thon") in Python? |multiple_choice |Python |Py thon |Py+thon |Error
+In Python, what is the index of the first element in a list? |multiple_choice |0 |1 |-1 |first
+What does len([10, 20, 30, 40]) return in Python? |multiple_choice |4 |3 |40 |100
+If fruits = ["apple", "banana", "cherry"], what is fruits[1]? |multiple_choice |"banana" |"apple" |"cherry" |IndexError
+Which symbol starts a single-line comment in Python? |multiple_choice |# |// |-- |/*
+What is the value of 2 ** 4 in Python? |multiple_choice |16 |8 |6 |24
+Which operator checks if two values are equal in Python? |multiple_choice |== |= |!= |===
+What does the Python statement range(5) generate? |multiple_choice |0, 1, 2, 3, 4 |1, 2, 3, 4, 5 |0, 1, 2, 3, 4, 5 |1, 2, 3, 4
+Which loop is best when you want to repeat code while a condition remains true? |multiple_choice |while loop |if statement |def loop |switch loop
+What is the output of print(type(3.14)) in Python? |multiple_choice |<class 'float'> |<class 'int'> |<class 'str'> |<class 'decimal'>
+What does the expression (True and False) evaluate to? |multiple_choice |False |True |None |Error
+What does the expression (True or False) evaluate to? |multiple_choice |True |False |None |0
+What does (not False) evaluate to in Python? |multiple_choice |True |False |0 |None
+Which method adds an item to the end of a Python list? |multiple_choice |.append() |.add() |.push() |.insert_end()
+What is the output of print("hello"[0]) in Python? |multiple_choice |h |e |o |hello
+What does "code" * 3 evaluate to in Python? |multiple_choice |"codecodecode" |"code3" |"ccc" |TypeError
+What is the decimal value of the binary number 1010? |multiple_choice |10 |8 |12 |14
+How is the decimal number 13 written in binary? |multiple_choice |1101 |1011 |1110 |1001
+How many bits are in 1 byte? |multiple_choice |8 |4 |16 |10
+What type of error occurs when code breaks the grammar rules of a programming language? |multiple_choice |Syntax error |Logic error |Runtime error |Overflow error
+What type of error occurs when a program runs without crashing but produces the wrong result? |multiple_choice |Logic error |Syntax error |Import error |Indentation error
+Which keyword exits a loop immediately before it finishes all iterations? |multiple_choice |break |stop |exit |skip
+Which keyword is used inside a function to send a value back to the caller? |multiple_choice |return |output |send |give
+What is the value of x after running: x = 10; x += 5; x *= 2? |multiple_choice |30 |20 |25 |17
+Which of these is a valid variable name in Python? |multiple_choice |user_score |2nd_place |user-score |class
+What does the != operator mean in Python? |multiple_choice |Not equal to |Equal to |Greater than |Assign value
+A notebook costs $4 each. Write the function for the total cost of x notebooks. |widget |4*x
+A streaming service costs $12 per month plus a $15 signup fee. Write the function for the total cost after x months. |widget |15+12*x
+Write the expression for the area of a square with side length x. |widget |x**2
+Write the expression for the perimeter of an equilateral triangle with side length x. |widget |3*x
+A bike rental charges $8 upfront and $3.50 per hour (x). Write the function for the total price. |widget |8+3.5*x
+A plant starts at 12 cm tall and grows 2.5 cm each week (x). Write the function for its height after x weeks. |widget |12+2.5*x
+A train travels at a constant speed of 95 km/h. Write the function for the distance traveled after x hours. |widget |95*x
+A water tank holds 600 liters and drains at 15 liters per minute (x). Write the function for the remaining water. |widget |600-15*x
+You start with $250 in savings and deposit $40 each month (x). Write the function for your balance. |widget |250+40*x
+Write the formula for the area of a circle with radius x. (Use 3.14 for pi) |widget |3.14*x**2
+Write the formula for the circumference of a circle with radius x. (Use 3.14 for pi) |widget |2*3.14*x
+Three times a number x, minus 7. Write the expression. |widget |3*x-7
+One quarter of a number x, plus 9. Write the expression. |widget |x/4+9
+The square of a number x, minus 4. Write the expression. |widget |x**2-4
+Write the expression for the volume of a cube with side length x. |widget |x**3
+A rectangle has width x and length 6 units longer than its width. Write the expression for its area. |widget |x*(x+6)
+Write the expression for the surface area of a cube with side length x. |widget |6*x**2
+A laptop worth $1200 loses 15% of its value each year (growth factor 0.85). Write the function for its value after x years. |widget |1200*0.85**x
+A colony of 20 cells doubles every hour (x). Write the function for the number of cells after x hours. |widget |20*2**x
+An item normally costs x dollars, but it is 25% off. Write the expression for the sale price. |widget |0.75*x
+Convert x degrees Celsius to Fahrenheit using the formula F = 1.8C + 32. |widget |1.8*x+32
+Convert x hours into seconds. |widget |3600*x
+Write a linear function with a slope of -2 and a y-intercept of 10. |widget |-2*x+10
+An investment of $1000 earns 5% compound interest per year (growth factor 1.05). Write the function for its value after x years. |widget |1000*1.05**x
+Add 8 to a number x, then multiply the result by 3. Write the expression. |widget |3*(x+8)
+A right triangle has base x and height equal to half of x. Write the expression for its area. |widget |0.25*x**2
+If x friends split a $240 group ticket equally, write the function for the cost per person. |widget |240/x
+In computing, 1 byte equals 8 bits. Write a function for the number of bits in x bytes. |widget |8*x
+Each bit can be 0 or 1, so x bits can represent 2 to the power of x values. Write the Python expression for the number of values in x bits. |widget |2**x
+A square pixel art canvas has width x pixels and height x pixels, with 3 color channels per pixel. Write the expression for the total color values. |widget |3*x**2
+A game runs at 60 frames per second. Write a function for the total number of frames rendered in x seconds. |widget |60*x
+A video game character starts with 100 health points and loses 12 health per hit (x). Write the function for remaining health. |widget |100-12*x
+A cloud server costs $25 per month plus $0.50 per gigabyte of bandwidth (x). Write the function for the monthly cost. |widget |25+0.5*x
+A program performs 5 setup steps and then executes 4 steps inside a loop that runs x times. Write the function for the total steps. |widget |5+4*x
+A nested loop runs x times in the outer loop and 2*x times in the inner loop. Write the expression for the total inner-loop iterations. |widget |2*x**2
+A phone battery starts at 100% and drains at 6% per hour (x). Write the function for the battery percentage left after x hours. |widget |100-6*x
+An algorithm checks every pair in a list of size x using x*(x-1)/2 comparisons. Write that expression in Python syntax. |widget |x*(x-1)/2
+A game gives 100 base points plus 50 points for every coin collected (x). Write the function for the total score. |widget |100+50*x
+Downloading a 500 MB file takes 500 divided by the download speed x (in MB/s). Write the function for download time in seconds. |widget |500/x
+The height of a launched rocket is modeled by -5t^2 + 20t + 3. Rewrite this expression in Python syntax using x instead of t. |widget |-5*x**2+20*x+3

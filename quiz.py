@@ -1,4 +1,4 @@
-# Gjør dette for å fjerne velkomst meldingen fra pygame.
+# Did this to hide the welcome message from pygame.
 from os import environ
 environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
@@ -12,23 +12,23 @@ import plotext as plt
 from rich.console import Console
 from rich.table import Table
 
-# Avspilling av musikk
+# Music playback
 mixer.init()
 mixer.music.load("music.wav")
 mixer.music.set_volume(0.2)
 mixer.music.play(loops = -1, fade_ms = 5000)
 
-# NYTT KONSEPT: Terminal graf
+# Terminal graph
 plt.add_theme("levis theme",
               canvas = "dark blue",                 # canvas background color
               text = ("orange", "dark blue"),       # axes, rulers, labels and legend pixel
               sequence = ["pink", "green", "pink"], # signal colors
               grid = "blue")                        # grid lines color
 
-# Randomizer seeden
+# Randomize the seed
 r.seed(r.random())
 
-# Farger til konsollen
+# Console colors
 c = {
     "PURPLE" : "\033[95m",
     "BLUE" : "\033[94m", 
@@ -39,7 +39,7 @@ c = {
     "NOCOLOR" : "\033[0m"
 }
 
-# Dictionary for globale verdier
+# Dictionary for global values
 vars = {
     "username" : None,
     "user_data" : [],
@@ -65,8 +65,7 @@ vars = {
 
 
 def load_files():
-    ''' Laster inn data.csv inn i vars["user_data"] og spørsmålene fra questions.txt.
-    Skrevet av: meg selv.'''
+    ''' Loads data.csv into vars["user_data"] and the questions from questions.txt.'''
 
     try:
         with open("data.csv", "r", encoding="utf-8") as data:
@@ -74,14 +73,14 @@ def load_files():
     except:
         pass
 
-    # Fjerner header
+    # Remove header
     vars["user_data"].pop(0)
     for i in range(len(vars["user_data"])):
         vars["user_data"][i] = vars["user_data"][i].split(",") # type: ignore
         for j in range(len(vars["user_data"][i])):
             vars["user_data"][i][j] = vars["user_data"][i][j].strip() # type: ignore
 
-    # Innlasting av spørsmål
+    # Load questions
     ignore_lines = 3
     with open("questions.txt", "r", encoding="utf-8") as data:
         startpos = data.tell()
@@ -90,10 +89,10 @@ def load_files():
         for i in lines:
             vars["questions"].append(data.readline())
             vars["questions"][i] = vars["questions"][i].split("|")
-    # Fjerner forklarende tekst i questions.txt
+    # Remove explanatory header lines in questions.txt
     for i in range(ignore_lines):
         vars["questions"].pop(0)
-    # Rengjør teksten
+    # Clean up the text
     for i in range(len(vars["questions"])):
         for j in range(len(vars["questions"][i])):
             vars["questions"][i][j] = vars["questions"][i][j].strip()
@@ -102,28 +101,26 @@ def load_files():
 
 
 def intro():
-    ''' Spør om navn til brukeren og gir en velkomst eller velkommen tilbake.
-    Skrevet av: meg selv.'''
+    ''' Asks for the user's name and welcomes them or welcomes them back.'''
 
-    vars["username"] = recursive_get_input(f"{c["NOCOLOR"]}Hva heter du? {c["PURPLE"]}", valid_name, "Navnet kan ikke brukes. Må være mellom 2 og 12 tegn og kun bokstaver.")
+    vars["username"] = recursive_get_input(f"{c["NOCOLOR"]}What is your name? {c["PURPLE"]}", valid_name, "That name cannot be used. It must be between 2 and 12 characters and contain only letters.")
 
     _user_id = binary_search(vars["user_data"], vars["username"])
     if _user_id == -1:
-        # Lager ny id
+        # Create new ID
         vars["user_id"] = len(vars["user_data"])
         vars["user_data"].append([vars["username"].lower(), "0", "0", "0"])
         vars["user_data"].sort(key=lambda row: row[0].lower())
         vars["user_id"] = binary_search(vars["user_data"], vars["username"])
-        print(f"{c["NOCOLOR"]}Hei,{c["PURPLE"]} {vars["username"]}{c["NOCOLOR"]}! Velkommen til{c["BLUE"]} L{c["GREEN"]}e{c["PURPLE"]}v{c["RED"]}i{c["YELLOW"]}s{c["NOCOLOR"]} Quiz! Du vil nå bli stilt en rekke matte spørsmål.")
+        print(f"{c["NOCOLOR"]}Hi,{c["PURPLE"]} {vars["username"]}{c["NOCOLOR"]}! Welcome to{c["BLUE"]} L{c["GREEN"]}e{c["PURPLE"]}v{c["RED"]}i{c["YELLOW"]}'s{c["NOCOLOR"]} Quiz! You will now be asked a series of math and programming questions.")
     elif vars["username"].lower() == vars["user_data"][_user_id][0]:
         vars["user_id"] = _user_id
-        print(f"{c["NOCOLOR"]}Hei,{c["PURPLE"]} {vars["username"]}{c["NOCOLOR"]}, velkommen tilbake til{c["BLUE"]} L{c["GREEN"]}e{c["PURPLE"]}v{c["RED"]}i{c["YELLOW"]}s{c["NOCOLOR"]} Quiz! Din rekord er{c["GREEN"]} {str(vars["user_data"][vars["user_id"]][1])}{c["NOCOLOR"]} poeng, greier du å slå det?")
+        print(f"{c["NOCOLOR"]}Hi,{c["PURPLE"]} {vars["username"]}{c["NOCOLOR"]}, welcome back to{c["BLUE"]} L{c["GREEN"]}e{c["PURPLE"]}v{c["RED"]}i{c["YELLOW"]}'s{c["NOCOLOR"]} Quiz! Your high score is{c["GREEN"]} {str(vars["user_data"][vars["user_id"]][1])}{c["NOCOLOR"]} points, can you beat it?")
     
 
 def correct_answer(answer, is_correct, question_number):
-    ''' Tar inn svaret, spørsmålnummeret og om svaret er riktig og gir tilbakemelding,
-    trekker liv eller legger til poeng samt spiller av lydeffekt.
-    Skrevet av: meg selv.'''
+    ''' Takes the answer, question number, and whether the answer is correct, gives feedback,
+    subtracts a life or adds points, and plays a sound effect.'''
     if vars["questions"][vars["question_order"][vars["current_question"]]][1] != "random":
         vars["correct_answers"].append(vars["questions"][vars["question_order"][vars["current_question"]]][2])
     else:
@@ -131,21 +128,20 @@ def correct_answer(answer, is_correct, question_number):
     if is_correct:
         vars["score"] += 1
         vars["correct_sound"].play()
-        print(f"{c["GREEN"]}{str(answer).strip()} er riktig svar!")
+        print(f"{c["GREEN"]}{str(answer).strip()} is the correct answer!")
     else:
         vars["wrong_sound"].play()
         vars["life"] -= 1
         if vars["life"] < 1:
             vars["game_over"] = True
-            print(f"{c["RED"]}{str(answer).strip()}{c["NOCOLOR"]} er feil svar.{c["RED"]} Du mistet ditt siste liv.")
+            print(f"{c["RED"]}{str(answer).strip()}{c["NOCOLOR"]} is the wrong answer.{c["RED"]} You lost your last life.")
         else:
-            print(f"{c["RED"]}{str(answer).strip()}{c["NOCOLOR"]} er feil svar.{c["RED"]} Du tapte et liv.")
+            print(f"{c["RED"]}{str(answer).strip()}{c["NOCOLOR"]} is the wrong answer.{c["RED"]} You lost a life.")
     vars["given_answers"][vars["current_question"]][1] = str(answer)
 
 
 def multiple_choice_question(question_number):
-    ''' Dynamisk oppbygning av flervalgs oppgaver.
-    Skrevet av: meg selv.'''
+    ''' Dynamically builds multiple-choice questions.'''
     print(c["NOCOLOR"] + str(vars["questions"][question_number][0]))
     choices = []
     for i in range(2, len(vars["questions"][question_number])):
@@ -154,11 +150,11 @@ def multiple_choice_question(question_number):
     for i in range(len(choices)):
         print(f"{c["YELLOW"]}({i + 1}){c["NOCOLOR"]} {choices[i]} ", end="")
     print("")
-    answer = input(f"Velg svar alternativ: {c["YELLOW"]}")
+    answer = input(f"Choose an answer option: {c["YELLOW"]}")
     try:
         answer = int(answer)
     except:
-        print(f"{c["NOCOLOR"]}Skriv et av svar alternativene.")
+        print(f"{c["NOCOLOR"]}Please enter one of the answer options.")
         return False
     if answer >= 1 and answer <= 4:
         if choices[answer - 1] == vars["questions"][question_number][2]:
@@ -170,10 +166,8 @@ def multiple_choice_question(question_number):
 
 
 def update_widget(expression: str) -> bool:
-    ''' Tegner grafen til funksjonen som er gitt av brukeren samt sjekker om det er riktig svar.
-    Skrevet av: meg selv og KI fikset en del feil. '''
+    ''' Draws the graph of the function entered by the user and checks if it is the correct answer.'''
 
-    # NYTT KONSEPT: Terminal graf
     if vars["answer_submitted"]:
         return False
 
@@ -217,8 +211,7 @@ def update_widget(expression: str) -> bool:
 
 
 def _evaluate_expression(expression: str, x_value: int) -> float:
-    '''Unngar deling av 0 feil
-    Skrevet av: KI'''
+    '''Avoids division by zero errors.'''
     try:
         return eval(expression, {"x": x_value})
     except ZeroDivisionError:
@@ -226,10 +219,8 @@ def _evaluate_expression(expression: str, x_value: int) -> float:
 
 
 def graph_question(question_number):
-    ''' Stiller brukeren et spørsmål med matplotlib graf og widget.
-    Skrevet av: meg selv, med litt hjelp fra KI.'''
+    ''' Asks the user a question with a matplotlib graph and widget.'''
 
-    # NYTT KONSEPT: Terminal graf
     fig = plt.figure
     vars["widget_fig"] = fig
 
@@ -248,7 +239,7 @@ def graph_question(question_number):
 
     signal = fig.signal(vars["widget_x"], function_values).lines()
     fig.draw(signal)
-    fig.title(f"Spørsmål {vars["current_question"]+ 1}")
+    fig.title(f"Question {vars["current_question"]+ 1}")
     fig.interactive(True)
     vars["plot_height"] = 15
     sys.stdout.write(fig.build().string())
@@ -256,9 +247,8 @@ def graph_question(question_number):
 
 
 def random_question(question_number):
-    '''Tilfeldig algebraisk oppgave, samme spørsmål blir stilt om
-    og om igjen hvis eleven ikke skriver tall. 
-    Skrevet av: meg selv.'''
+    '''Random algebraic problem; the same question is asked over
+    and over again if the student does not enter a number.'''
     r.seed(vars["random_question_seeds"][question_number])
     question_type = r.randint(1, 2)
     match question_type:
@@ -277,7 +267,7 @@ def random_question(question_number):
     try:
             answer = int(answer)
     except:
-        print(f"{c["NOCOLOR"]}Skriv et av svar alternativene.")
+        print(f"{c["NOCOLOR"]}Please enter a whole number.")
         return False
     if answer == vars["temp_answer"]:
         correct_answer(answer, True, question_number)
@@ -288,14 +278,13 @@ def random_question(question_number):
 
 
 def questions_engine():
-    ''' Starter spørsmålstillings løkken.
-    Skrevet av meg selv.'''
+    ''' Starts the questioning loop.'''
     quiz_completed = False
     vars["question_order"] = list(range(vars["question_amount"]))
     r.shuffle(vars["question_order"])
     while not quiz_completed and not vars["game_over"]:
-        print(f"{c["NOCOLOR"]}Spørsmål{c["GREEN"]} {vars["current_question"] + 1} {c["NOCOLOR"]}: ", end = "")
-        print(f"(Du har{c["RED"]} {str(vars["life"])}{c["NOCOLOR"]} liv igjen.)")
+        print(f"{c["NOCOLOR"]}Question{c["GREEN"]} {vars["current_question"] + 1} {c["NOCOLOR"]}: ", end = "")
+        print(f"(You have{c["RED"]} {str(vars["life"])}{c["NOCOLOR"]} {'life' if vars['life'] == 1 else 'lives'} left.)")
         if vars["questions"][vars["question_order"][vars["current_question"]]][1] == "multiple_choice":
             while not multiple_choice_question(vars["question_order"][vars["current_question"]]):
                 if vars["life"] < 1:
@@ -306,8 +295,8 @@ def questions_engine():
             print(c["NOCOLOR"] + vars["questions"][vars["question_order"][vars["current_question"]]][0])
             print()
             _get_widget_answer(
-                f"Skriv funksjonen: {c["YELLOW"]}",
-                f"{c['RED']}Kunne ikke leses, husk å bruke python syntax. (eks: 2*x, ikke 2x){c['NOCOLOR']}",
+                f"Enter the function: {c["YELLOW"]}",
+                f"{c['RED']}Could not be parsed, remember to use Python syntax. (e.g. 2*x, not 2x){c['NOCOLOR']}",
             )
             vars["current_question"] += 1
             vars["answer_submitted"] = False
@@ -317,13 +306,12 @@ def questions_engine():
                     break
             vars["current_question"] += 1
         if vars["question_amount"] == vars["current_question"]:
-                print(c["CYAN"] + "Quizen er ferdig, bra jobba!" + c["NOCOLOR"])
+                print(c["CYAN"] + "The quiz is finished, great job!" + c["NOCOLOR"])
                 quiz_completed = True
 
 
 def binary_search(data, target):
-    ''' Søker data for target streng med bineært søk.
-    Skrevet av: meg selv.'''
+    ''' Searches data for the target string using binary search.'''
     left = 0
     right = len(data) - 1
     target = target.lower()
@@ -343,8 +331,7 @@ def binary_search(data, target):
 
 
 def valid_name(string):
-    ''' Sjekker om en streng oppfyller kravene for å bli brukt som et brukernavn
-    Skrevet av: meg selv.'''
+    ''' Checks if a string meets the requirements to be used as a username.'''
     if string.isalpha() and 2 <= len(string) <= 12:
         return string
     return False
@@ -376,9 +363,8 @@ def valid_function(string):
     return string
 
 
-def recursive_get_input(prompt, criteria_function, error = "Ugyldig input. Prøv igjen."):
-    ''' Sjekker input mot et kriterie uten å bygge opp rekursive kall.
-    Skrevet av: meg selv.'''
+def recursive_get_input(prompt, criteria_function, error = "Invalid input. Please try again."):
+    ''' Checks input against a criteria function without building up recursive calls.'''
     while True:
         user_input = input(prompt)
         try:
@@ -414,17 +400,15 @@ def _get_widget_answer(prompt, error):
 
 
 def draw_leaderboard(data):
-    ''' Lager en rich tabell med data. Enten hele leaderboardet eller kun en rad.
-    Skrevet av: meg selv.'''
+    ''' Creates a rich table with data. Either the entire leaderboard or just a single row.'''
 
-    # NYTT KONSEPT: Rich Tabeller
     console = Console()
-    table = Table(title="Levis Quiz Leaderboard")
+    table = Table(title="Levi's Quiz Leaderboard")
 
-    table.add_column("Brukernavn", style="cyan", no_wrap=True)
+    table.add_column("Username", style="cyan", no_wrap=True)
     table.add_column("High Score", justify="center", style="yellow")
     table.add_column("Last Score", justify="center", style="green")
-    table.add_column("Antall forsøk", justify="center", style="white")
+    table.add_column("Times Played", justify="center", style="white")
 
     for row in data:
         table.add_row(row[0].capitalize(), row[1], row[2], row[3])
@@ -433,44 +417,44 @@ def draw_leaderboard(data):
 
 
 def main():
-    # Laster inn spørsmålene og bruker data.
+    # Load questions and user data.
     load_files()
 
-    # Får navnet til brukene hvis det er første forsøk, ellers velkommer de tilbake.
+    # Gets the user's name if it is their first attempt, otherwise welcomes them back.
     intro()
-    print("Du har " + c["RED"] + str(vars["life"]) + c["NOCOLOR"] + " liv og du mister et liv hver gang du svarer feil, hvor høy poengsum greier du å få?")
+    print("You have " + c["RED"] + str(vars["life"]) + c["NOCOLOR"] + " lives and you lose a life every time you answer incorrectly. How high of a score can you get?")
     time.sleep(2)
     
-    # Setter opp formatteringen til gitte svar og
-    # Lager tabell med tilfeldige seeds for random_question
+    # Sets up the formatting for given answers and
+    # creates a list of random seeds for random_question
     for i in range(vars["question_amount"]):
-        vars["given_answers"].append([f"Spørsmål {i + 1}", ""])
+        vars["given_answers"].append([f"Question {i + 1}", ""])
         vars["random_question_seeds"].append(r.random())
 
-    # Starter quizen
+    # Start the quiz
     questions_engine()
 
-    # Lagrer poeng og gir tilbakemelding.
+    # Save score and give feedback.
     score = vars["score"]
-    print(f"{c["NOCOLOR"]}Du fikk totalt {c["GREEN"]}{score}{c["NOCOLOR"]} poeng!", end="")
+    print(f"{c["NOCOLOR"]}You got a total of {c["GREEN"]}{score}{c["NOCOLOR"]} points!", end="")
 
     user = vars["user_data"][vars["user_id"]]
     high, last = int(user[1]), int(user[2])
     
     if score > high:
-        print(f"{c["YELLOW"]} Det er en ny rekord! {c["NOCOLOR"]}Din forrige rekord var {high} poeng.")
+        print(f"{c["YELLOW"]} That is a new high score! {c["NOCOLOR"]}Your previous high score was {high} points.")
         user[1] = str(score)
     elif score > last:
-        print(f" Det er bedre enn ditt forrige forsøk hvor du fikk {last} poeng!")
+        print(f" That is better than your previous attempt where you got {last} points!")
     else:
         print()
         
     user[2] = str(score)
     user[3] = str(int(user[3]) + 1)
 
-    # Lagrer resultatene
+    # Save the results
     with open("data.csv", "w", encoding="utf-8") as output:
-            # Hopper over første linje
+            # Write the header line
             output.write("Username, HighScore, LastScore, TimesPlayed \n")
             write_data = vars["user_data"]
             write_data.sort(key=lambda row: row[0].lower())
@@ -478,31 +462,31 @@ def main():
                 joined_line = ",".join(line)
                 output.write(joined_line + "\n")
 
-    # Spør om brukeren vil ha informasjon om leaderboard og spørsmål
-    confirmation_set = set(["ja", "j", "yes","y", "1"])
+    # Ask if the user wants information about the leaderboard and questions
+    confirmation_set = set(["yes", "y", "1"])
 
-    if str(input("Vil du se leaderboardet? ")).lower() in confirmation_set:
+    if str(input("Do you want to view the leaderboard? ")).lower() in confirmation_set:
         while True:
-            valg = recursive_get_input("Vil du se hele (1) eller sjekke en spesifikk bruker (2)? (0 for å avslutte) ", int)
-            if valg == 0:
+            choice = recursive_get_input("Do you want to see the full leaderboard (1) or look up a specific user (2)? (0 to exit) ", int)
+            if choice == 0:
                 break
-            elif valg == 1:
+            elif choice == 1:
                 draw_leaderboard(vars["user_data"])
-            elif valg == 2:
-                selected_user = binary_search(vars["user_data"], str(input("Skriv navn på bruker for å se statestikk: ")).strip())
+            elif choice == 2:
+                selected_user = binary_search(vars["user_data"], str(input("Enter the username to view stats: ")).strip())
                 if selected_user != -1:
                     draw_leaderboard([vars["user_data"][selected_user]])
                 else:
-                    print("Bruker ikke funnet.")
+                    print("User not found.")
 
-    if str(input("Vil du sjekke fasitten på et av spørsmålene? ")).lower() in confirmation_set:   
+    if str(input("Do you want to check the answer key for one of the questions? ")).lower() in confirmation_set:   
         while True:
-            question_to_check = recursive_get_input("Skriv hvilket spørsmål vil du sjekke fasiten på: (0 for å avslutte) ", valid_question_number, "Ugyldig spørsmål nummer.")
+            question_to_check = recursive_get_input("Enter which question number you want to check the answer for: (0 to exit) ", valid_question_number, "Invalid question number.")
             if question_to_check == 0: 
                 break
-            print("Svaret var: " + c["GREEN"] + vars["correct_answers"][question_to_check - 1] + c["NOCOLOR"])
+            print("The answer was: " + c["GREEN"] + vars["correct_answers"][question_to_check - 1] + c["NOCOLOR"])
     
-    print("Takk for i dag.")
+    print("Thanks for playing!")
 
     if score > high:
         plt.gif("great.gif", loop = True)
@@ -511,7 +495,7 @@ def main():
     else:
         plt.gif("bad.gif", loop = True)
 
-    # Fader musikken og lukker programmet.
+    # Fade out the music and close the program.
     mixer.music.fadeout(2000)
     time.sleep(2)
 
