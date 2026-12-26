@@ -1,5 +1,5 @@
 # TerminalQuiz
-#### Video Demo:  <URL HERE>
+#### Video Demo:  https://youtu.be/_0Gk3IhYwPQ
 #### Description:
 
 TerminalQuiz is an interactive, adaptable quiz program that runs entirely inside the terminal. Written in Python, it uses external files only for question banks, player records, audio, and reaction GIFs. I created this for my CS50 final project because I am currently studying to become a teacher, and I wanted to build something I could actually bring into a classroom one day. By keeping the questions separate from the code, the program can easily be adapted to different subjects, grade levels, or lesson plans. I have added a set of 115 math and programming questions aimed at students up to age 16, to provide an example of what the questions could look like. I hope to keep refining it over time as a fun, engaging practice tool for my future students.
